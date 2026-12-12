@@ -1,7 +1,7 @@
 # HRT Daily — Google Play prep (subscription app)
 
 Two products, one codebase:
-- **Web** — pay once, own it: £19 / ~$19, sold via Payhip, on hrtdaily.com.
+- **Web** — pay once, own it: £19 / ~$39, sold via Payhip, on hrtdaily.com.
 - **Google Play** — subscription: £3/mo (or local equivalent), the same PWA wrapped as an Android app.
 
 This doc tracks what's needed to ship the Play version. The web pay-once product is separate and ships first.

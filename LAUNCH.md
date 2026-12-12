@@ -16,7 +16,7 @@ A practical, do-this-in-order checklist to take HRT Daily from repo → live →
 ## Phase 2 · Payment (Payhip)
 
 - [ ] Create a **Payhip** account and add a product (digital product / "link" works — you're selling access to a web app).
-- [ ] Set the price to **$19** (Payhip auto-converts for other countries).
+- [ ] Set the price to **$39** (Payhip auto-converts for other countries).
 - [ ] In the product's delivery/redirect, point buyers to **https://hrtdaily.com/app.html**
       (and/or email them the link + the install guide).
 - [ ] Copy your real Payhip product URL, then **replace `https://payhip.com/YOUR-PRODUCT`** in `index.html`
@@ -75,7 +75,7 @@ A practical, do-this-in-order checklist to take HRT Daily from repo → live →
 | Item | Where | Status |
 |---|---|---|
 | Real Payhip URL | `index.html` (×4) | ⏳ placeholder |
-| Price `$19` | `index.html`, JSON-LD | ✅ done |
+| Price `$39` | `index.html`, JSON-LD | ✅ done |
 | US + UK terminology | all pages | ✅ done |
 | Two SEO guides | `/guide.html`, `/perimenopause-symptoms.html` | ✅ done |
 | Real testimonials | `index.html` reviews section | ⏳ after first users |
