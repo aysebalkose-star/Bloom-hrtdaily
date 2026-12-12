@@ -2,12 +2,12 @@
 
 > HRT Daily is a private, offline menopause HRT (hormone replacement therapy) tracker that runs in any web browser and installs like an app. It helps women track estrogen, progesterone and testosterone — patches, pills, gels and pellets — plan their month, log every dose in one tap, note symptoms, and keep a private journal of food, movement, sleep and mood. No account, no cloud: all data stays on the user's own device.
 
-Free to track one treatment; a one-time $19 unlocks unlimited treatments (no subscription). Made by Balköse Studio. The blog is plain-English, non-promotional information about menopause, perimenopause and HRT; it is educational and not medical advice.
+Free to track one treatment; a one-time $39 unlocks unlimited treatments (no subscription). Made by Balköse Studio. The blog is plain-English, non-promotional information about menopause, perimenopause and HRT; it is educational and not medical advice.
 
 ## Key pages
 - [HRT Daily home](https://hrtdaily.com/): what the app does, how it works, privacy and pricing.
 - [Open the app](https://hrtdaily.com/app.html): the tracker itself (Today, Calendar, Planner, Journal).
-- [Get lifetime access ($19, one-time)](https://payhip.com/b/1Rwq8): checkout for unlimited treatments.
+- [Get lifetime access ($39, one-time)](https://payhip.com/b/1Rwq8): checkout for unlimited treatments.
 - [Guide: how to track your menopause HRT](https://hrtdaily.com/guide.html): the complete how-to.
 - [Blog index](https://hrtdaily.com/blog.html): every article.
 - [About HRT Daily](https://hrtdaily.com/about.html): who makes it and why.

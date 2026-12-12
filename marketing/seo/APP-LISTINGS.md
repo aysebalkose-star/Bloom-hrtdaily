@@ -18,7 +18,7 @@ Everything you need to list HRT Daily across app directories, PWA catalogues, so
 | **Launch / open-app URL** | https://hrtdaily.com/app.html |
 | **Category** | Health & Fitness · Medical · Women's Health |
 | **Platforms** | Web app (PWA) · installable on iOS, Android, desktop · Android (Google Play) coming soon |
-| **Pricing** | Full app free for your first treatment · $19 one-time for unlimited treatments (no subscription) |
+| **Pricing** | Full app free for your first treatment · $39 one-time for unlimited treatments (no subscription) |
 | **Maker** | HRT Daily (independent) |
 | **Contact email** | hello@hrtdaily.com |
 | **Year** | 2026 |
@@ -87,7 +87,7 @@ Most directories want: **1 logo (square) + 2–5 screenshots**. Use `icon-512.pn
 >
 > **Completely private.** No account, no cloud, nothing uploaded. Everything you enter stays on your own device, and it works fully offline — even on a plane.
 >
-> **Free to start, yours for life.** The whole app — calendar, planner and journal — is free for your first treatment; a one-time $19 unlocks unlimited treatments. No subscription. Use it in any browser on your phone or computer, and install it to your home screen like an app.
+> **Free to start, yours for life.** The whole app — calendar, planner and journal — is free for your first treatment; a one-time $39 unlocks unlimited treatments. No subscription. Use it in any browser on your phone or computer, and install it to your home screen like an app.
 >
 > _HRT Daily is a personal tracking tool, not a medical device, and does not provide medical advice. Always follow your prescriber's instructions._
 
@@ -109,7 +109,7 @@ women's health, health tracker, symptom tracker, offline app, pwa, privacy
 ## 7) Comments / blurbs (for "pitch" fields, maker comments & review seeds)
 
 **Maker / "why I built this" comment (Product Hunt, Indie Hackers, AlternativeTo):**
-> I kept forgetting which patch day I was on — and whether my HRT was even working. Nothing out there was simple *and* private, so I built HRT Daily: a tiny, offline tracker for menopause hormone therapy. No account, no cloud — everything stays on your own phone. It's free to track your first treatment; a one-off $19 unlocks the rest (no subscription). Would genuinely love feedback from anyone navigating menopause. 💛
+> I kept forgetting which patch day I was on — and whether my HRT was even working. Nothing out there was simple *and* private, so I built HRT Daily: a tiny, offline tracker for menopause hormone therapy. No account, no cloud — everything stays on your own phone. It's free to track your first treatment; a one-off $39 unlocks the rest (no subscription). Would genuinely love feedback from anyone navigating menopause. 💛
 
 **One-line pitch (directory "short pitch" field):**
 > The private, offline way to track your menopause HRT — patches, pills, gels and pellets, with a one-tap daily log and a month planner.

@@ -1,6 +1,6 @@
 /* HRT Daily — soft freemium gate (pure quantity model).
    Free: the WHOLE app (Today, Calendar, Planner, Journal) for ONE treatment.
-   Pro ($19): unlimited treatments.
+   Pro ($39): unlimited treatments.
    Standalone: include <script src="./paywall.js"></script> in app.html's <head>.
    Gates at the data layer only — the paywall shows when you try to save a
    SECOND treatment. Every section is free for the first treatment, so people
@@ -62,7 +62,7 @@
         '<li style="margin:7px 0;">✓ <b>All on one calendar</b>, each in its own colour</li>' +
         '<li style="margin:7px 0;">✓ <b>Yours for life</b> — one payment, no subscription</li>' +
       '</ul>' +
-      '<a href="' + BUY_URL + '" target="_blank" rel="noopener" style="display:block;background:#3A6EA8;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:15px;border-radius:14px;box-shadow:0 8px 22px rgba(58,110,168,0.3);">Get lifetime access · $19</a>' +
+      '<a href="' + BUY_URL + '" target="_blank" rel="noopener" style="display:block;background:#3A6EA8;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:15px;border-radius:14px;box-shadow:0 8px 22px rgba(58,110,168,0.3);">Get lifetime access · $39</a>' +
       '<p style="font-size:13px;color:#9DB0C2;margin:10px 0 18px;">One-time payment · yours for life · private &amp; offline</p>' +
       '<div style="border-top:1px solid #DCE7F2;padding-top:16px;text-align:left;">' +
         '<label style="font-size:13px;font-weight:700;color:#64788C;text-transform:uppercase;letter-spacing:0.04em;">Already purchased? Enter your code</label>' +

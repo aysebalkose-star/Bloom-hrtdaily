@@ -8,7 +8,7 @@ Everything here is ready to upload to Payhip. Follow the steps at the bottom.
 **HRT Daily — Menopause HRT Tracker (Lifetime Access)**
 
 ## Price
-**$19** one-time (Payhip will show each buyer their local currency; it also handles EU/UK VAT for you).
+**$39** one-time (Payhip will show each buyer their local currency; it also handles EU/UK VAT for you).
 
 ## Short tagline (for the top of the listing)
 Never guess your HRT again. A private, offline menopause HRT tracker — patches, pills, gels & pellets.
@@ -71,6 +71,6 @@ The welcome guide tells buyers their app link is **https://hrtdaily.com**. Conne
 - The app is **free to try**: anyone can track **one treatment** free.
 - Adding a **second treatment** shows an unlock screen (Buy → `payhip.com/b/1Rwq8`, or "Enter your code").
 - After purchase, the buyer gets the **Welcome Guide** with the lifetime **unlock code** (`HRTDAILY-LIFETIME`) — they enter it once per device to unlock unlimited treatments.
-- It's a *soft* gate (client-side): good enough for a $19 product; the enforced model is the future Google Play subscription.
+- It's a *soft* gate (client-side): good enough for a $39 product; the enforced model is the future Google Play subscription.
 
 **To change the unlock code:** update `CODE_HASH` in `/paywall.js` (sha-256 of the new code) and the code in this guide. Ask me and I'll regenerate both.
