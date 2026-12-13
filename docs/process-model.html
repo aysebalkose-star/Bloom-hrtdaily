@@ -1,0 +1,386 @@
+<title>HRT Daily process model</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A chemical/process-engineering model of the HRT Daily app. It treats the app as a single-user batch process plant: a process flow diagram (PFD) with labelled streams and unit operations, a stream table, a quality-control/process-control layer with control loops, and a security management layer modelled as layers of protection (LOPA/SIS). Reads like an engineering P&ID reference with tables.">
+<style>
+  /* Layout: a blueprint/technical reference — ink on cool paper, monospace tags, wide diagrams scroll horizontally, everything else stacks. */
+  :root{
+    --bg:#EEF2F8; --paper:#FFFFFF; --ink:#13213B; --muted:#56678A; --line:#C4D0E3;
+    --grid:#DBE4F1; --process:#0E7C9B; --control:#B8730F; --safety:#BC4038; --ok:#2E7D5B;
+    --tagbg:#EAF1F7; --shadow:0 1px 2px rgba(19,33,59,.06),0 8px 24px rgba(19,33,59,.07);
+    --dispF:'Space Grotesk',system-ui,sans-serif; --bodyF:'Inter',system-ui,sans-serif; --monoF:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#0C1322; --paper:#141F36; --ink:#E6EDF9; --muted:#94A6C6; --line:#2A3C5A;
+    --grid:#1C2B46; --process:#44BEDD; --control:#E2A957; --safety:#E86E64; --ok:#5FC9A0;
+    --tagbg:#1A2740; --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35); color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#0C1322; --paper:#141F36; --ink:#E6EDF9; --muted:#94A6C6; --line:#2A3C5A;
+    --grid:#1C2B46; --process:#44BEDD; --control:#E2A957; --safety:#E86E64; --ok:#5FC9A0;
+    --tagbg:#1A2740; --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.35); color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--bodyF);line-height:1.6;
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:26px 26px;background-position:center top;}
+  .wrap{max-width:1080px;margin:0 auto;padding-block:40px 64px;
+    padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));}
+  h1,h2,h3{font-family:var(--dispF);line-height:1.15;text-wrap:balance;margin:0}
+  h1{font-size:clamp(28px,5vw,42px);letter-spacing:-.02em;font-weight:700}
+  h2{font-size:clamp(21px,3.2vw,27px);font-weight:600;letter-spacing:-.01em}
+  h3{font-size:16px;font-weight:600}
+  p{margin:0}
+  .mono{font-family:var(--monoF)}
+  .ey{font-family:var(--monoF);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--process);font-weight:500}
+  a{color:var(--process)}
+  /* header */
+  .hd{border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:28px 26px;box-shadow:var(--shadow);margin-bottom:34px}
+  .hd .doc{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;font-family:var(--monoF);font-size:12.5px;color:var(--muted)}
+  .hd .doc b{color:var(--ink);font-weight:600}
+  .lede{font-size:17px;color:var(--muted);margin-top:14px;max-width:62ch}
+  /* sections */
+  section{margin-top:46px}
+  .sec-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:20px}
+  .sec-h .n{font-family:var(--monoF);font-size:13px;color:var(--process);font-weight:600}
+  .prose{max-width:66ch;color:var(--ink)}
+  .prose + .prose{margin-top:12px}
+  .prose .muted{color:var(--muted)}
+  /* diagram frame */
+  .fig{border:1px solid var(--line);background:var(--paper);border-radius:14px;box-shadow:var(--shadow);margin:18px 0 10px;overflow:hidden}
+  .fig .scroll{overflow-x:auto}
+  .fig svg{display:block;min-width:900px;width:100%;height:auto}
+  .cap{font-family:var(--monoF);font-size:12px;color:var(--muted);padding:10px 16px;border-top:1px dashed var(--line)}
+  .cap b{color:var(--ink);font-weight:600}
+  /* svg classes */
+  .box{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+  .box.proc{stroke:var(--process)}
+  .box.util{stroke:var(--muted);stroke-dasharray:5 4}
+  .lbl{fill:var(--ink);font-family:var(--dispF);font-weight:600;font-size:15px}
+  .sub{fill:var(--muted);font-family:var(--monoF);font-size:11px}
+  .tagT{fill:var(--process);font-family:var(--monoF);font-size:11px;font-weight:600}
+  .flow{stroke:var(--ink);stroke-width:1.8;fill:none}
+  .flow.ctrl{stroke:var(--control);stroke-dasharray:6 4;stroke-width:1.6}
+  .flow.recy{stroke:var(--process);stroke-dasharray:3 4;stroke-width:1.6}
+  .streamT{fill:var(--process);font-family:var(--monoF);font-size:10.5px;font-weight:600}
+  .ctrlT{fill:var(--control);font-family:var(--monoF);font-size:10.5px;font-weight:600}
+  /* legend */
+  .legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:var(--monoF);font-size:12px;color:var(--muted);margin-top:8px}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:22px;height:0;border-top-width:2px;border-top-style:solid;display:inline-block}
+  /* tables */
+  .tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-top:14px}
+  table{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  thead th{background:var(--tagbg);font-family:var(--monoF);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  tbody tr:last-child td{border-bottom:none}
+  td.tag,td .tag{font-family:var(--monoF);font-weight:600;color:var(--process);white-space:nowrap}
+  .ph{font-family:var(--monoF);font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+  .ph.in{color:var(--process);border-color:color-mix(in srgb,var(--process) 45%,var(--line))}
+  .ph.ut{color:var(--muted)}
+  .ph.pr{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+  .ph.ct{color:var(--control);border-color:color-mix(in srgb,var(--control) 45%,var(--line))}
+  /* pick callout */
+  .pick{border:1px solid color-mix(in srgb,var(--process) 40%,var(--line));background:color-mix(in srgb,var(--process) 7%,var(--paper));
+    border-radius:14px;padding:18px 20px;margin-top:20px}
+  .pick.sec{border-color:color-mix(in srgb,var(--safety) 40%,var(--line));background:color-mix(in srgb,var(--safety) 7%,var(--paper))}
+  .pick h3{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+  .pick .dot{width:9px;height:9px;border-radius:50%;background:var(--process)}
+  .pick.sec .dot{background:var(--safety)}
+  .pick ul{margin:8px 0 0;padding-left:18px}
+  .pick li{margin:5px 0}
+  .pick li b{font-weight:600}
+  .note{font-size:13px;color:var(--muted);font-style:italic;margin-top:8px}
+  .foot{margin-top:52px;border-top:1px solid var(--line);padding-top:16px;font-size:12.5px;color:var(--muted)}
+  code{font-family:var(--monoF);font-size:.92em;background:var(--tagbg);padding:1px 5px;border-radius:5px}
+</style>
+
+<div class="wrap">
+
+  <header class="hd">
+    <div class="ey">Process model · Rev A</div>
+    <h1>HRT Daily, drawn as a plant</h1>
+    <p class="lede">The app modelled the way a process engineer would read it: raw material streams in, unit operations in series, products out, with a control layer for quality and a protection layer for safety. It happens to run in a browser instead of on a skid.</p>
+    <div class="doc">
+      <span><b>Unit:</b> single-user batch, local-first PWA</span>
+      <span><b>Feed:</b> self-reported data</span>
+      <span><b>Hold-up:</b> <span class="mono">localStorage['hrt-daily-v1']</span></span>
+      <span><b>Battery limits:</b> the user's device</span>
+    </div>
+  </header>
+
+  <!-- 1. MODEL -->
+  <section>
+    <div class="sec-h"><span class="n">1.0</span><h2>The analogy</h2></div>
+    <p class="prose">A chemical plant takes raw feeds, runs them through unit operations in a defined order, and ships product on-spec and on-schedule. HRT Daily does the same with information. The <b>feed</b> is what the user reports — treatments, doses, symptoms, a journal of food, movement, sleep and mood. The <b>process</b> validates it, holds it in inventory, computes what is due, and renders it back as four product views. The <b>spec</b> is trust: the right dose shown at the right time, and nothing leaking off the device.</p>
+    <p class="prose" style="margin-top:12px"><span class="muted">Two things make this an unusual plant. It is strictly <b>batch and single-stream</b> — one operator, one inventory, no mixing between users. And it is <b>inherently contained</b>: there is no pipe to a server, so the most dangerous release path simply does not exist in the design.</span></p>
+  </section>
+
+  <!-- 2. PFD -->
+  <section>
+    <div class="sec-h"><span class="n">2.0</span><h2>Process flow diagram</h2></div>
+    <div class="fig">
+      <div class="scroll">
+        <svg viewBox="0 0 1300 470" role="img" aria-label="Process flow diagram of HRT Daily from user inputs through capture, validation, storage, scheduling, the paywall gate and rendering to the four product views, with a service-worker utility loop, a recycle from the planner, and the unlock control signal into the gate.">
+          <defs>
+            <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--ink)"/></marker>
+            <marker id="ahc" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--control)"/></marker>
+            <marker id="ahr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--process)"/></marker>
+          </defs>
+
+          <!-- feed -->
+          <rect class="box proc" x="24" y="150" width="150" height="120" rx="8"/>
+          <text class="tagT" x="36" y="172">F-100</text>
+          <text class="lbl" x="36" y="196">User inputs</text>
+          <text class="sub" x="36" y="216">treatments · doses</text>
+          <text class="sub" x="36" y="231">symptoms · journal</text>
+          <text class="sub" x="36" y="246">(S1–S5)</text>
+
+          <!-- U100 capture -->
+          <rect class="box" x="214" y="165" width="118" height="90" rx="8"/>
+          <text class="tagT" x="226" y="186">U-100</text>
+          <text class="lbl" x="226" y="210">Capture</text>
+          <text class="sub" x="226" y="229">forms / taps</text>
+
+          <!-- U200 validate -->
+          <rect class="box proc" x="372" y="165" width="122" height="90" rx="8"/>
+          <text class="tagT" x="384" y="186">U-200</text>
+          <text class="lbl" x="384" y="210">Validate</text>
+          <text class="sub" x="384" y="229">parse · normalise</text>
+
+          <!-- U300 store (tank) -->
+          <path class="box proc" d="M534 165 h118 v90 h-118 z"/>
+          <ellipse class="box proc" cx="593" cy="165" rx="59" ry="12"/>
+          <path class="box proc" d="M534 255 a59 12 0 0 0 118 0" style="fill:var(--paper)"/>
+          <text class="tagT" x="548" y="150">U-300</text>
+          <text class="lbl" x="548" y="208">Store</text>
+          <text class="sub" x="548" y="227">localStorage</text>
+          <text class="sub" x="548" y="242">(S7 hold-up)</text>
+
+          <!-- U400 scheduler -->
+          <rect class="box" x="692" y="165" width="120" height="90" rx="8"/>
+          <text class="tagT" x="704" y="186">U-400</text>
+          <text class="lbl" x="704" y="210">Scheduler</text>
+          <text class="sub" x="704" y="229">what's due</text>
+
+          <!-- U410 gate (valve diamond) -->
+          <path class="box" d="M905 160 L955 210 L905 260 L855 210 z" style="stroke:var(--control)"/>
+          <text class="tagT" x="868" y="150" style="fill:var(--control)">U-410</text>
+          <text class="lbl" x="880" y="207" style="font-size:13px">Gate</text>
+          <text class="sub" x="868" y="224">paywall</text>
+
+          <!-- U500 render -->
+          <rect class="box proc" x="995" y="150" width="122" height="120" rx="8"/>
+          <text class="tagT" x="1007" y="172">U-500</text>
+          <text class="lbl" x="1007" y="196">Render</text>
+          <text class="sub" x="1007" y="216">views / DOM</text>
+
+          <!-- products -->
+          <g>
+            <rect class="box" x="1150" y="120" width="128" height="30" rx="6"/><text class="sub" x="1163" y="140" style="fill:var(--ink);font-size:12px">Today (S8)</text>
+            <rect class="box" x="1150" y="158" width="128" height="30" rx="6"/><text class="sub" x="1163" y="178" style="fill:var(--ink);font-size:12px">Calendar (S9)</text>
+            <rect class="box" x="1150" y="196" width="128" height="30" rx="6"/><text class="sub" x="1163" y="216" style="fill:var(--ink);font-size:12px">Planner (S10)</text>
+            <rect class="box" x="1150" y="234" width="128" height="30" rx="6"/><text class="sub" x="1163" y="254" style="fill:var(--ink);font-size:12px">Journal (S4)</text>
+          </g>
+
+          <!-- utility: service worker -->
+          <rect class="box util" x="534" y="360" width="278" height="56" rx="8"/>
+          <text class="tagT" x="548" y="382" style="fill:var(--muted)">U-600 · utility</text>
+          <text class="sub" x="548" y="402" style="font-size:12px">Service worker · offline cache (S12)</text>
+
+          <!-- export -->
+          <rect class="box" x="1000" y="360" width="200" height="56" rx="8"/>
+          <text class="tagT" x="1014" y="382">U-700</text>
+          <text class="sub" x="1014" y="402" style="font-size:12px;fill:var(--ink)">Clinician review export (S11)</text>
+
+          <!-- main flow arrows -->
+          <path class="flow" d="M174 210 H208" marker-end="url(#ah)"/>
+          <path class="flow" d="M332 210 H366" marker-end="url(#ah)"/>
+          <path class="flow" d="M494 210 H528" marker-end="url(#ah)"/>
+          <path class="flow" d="M652 210 H686" marker-end="url(#ah)"/>
+          <path class="flow" d="M812 210 H849" marker-end="url(#ah)"/>
+          <path class="flow" d="M955 210 H989" marker-end="url(#ah)"/>
+          <path class="flow" d="M1117 200 H1144" marker-end="url(#ah)"/>
+          <!-- stream labels -->
+          <text class="streamT" x="180" y="202">S1–5</text>
+          <text class="streamT" x="500" y="202">val</text>
+          <text class="streamT" x="658" y="202">S7</text>
+          <text class="streamT" x="818" y="202">S8</text>
+
+          <!-- utility loop arrows (store <-> SW, SW -> render) -->
+          <path class="flow util" style="stroke:var(--muted);stroke-dasharray:5 4" d="M593 270 V360" marker-end="url(#ah)"/>
+          <path class="flow util" style="stroke:var(--muted);stroke-dasharray:5 4" d="M812 388 H1056 V270" marker-end="url(#ah)"/>
+
+          <!-- export from products -->
+          <path class="flow" d="M1214 264 V360" marker-end="url(#ah)"/>
+
+          <!-- recycle: planner -> store -->
+          <path class="flow recy" d="M1214 211 V300 H470 V255" marker-end="url(#ahr)"/>
+          <text class="streamT" x="760" y="295">S10 recycle · planned dates</text>
+
+          <!-- control signal: unlock -> gate -->
+          <path class="flow ctrl" d="M905 300 V260" marker-end="url(#ahc)"/>
+          <text class="ctrlT" x="820" y="320">S6 unlock code → gate</text>
+        </svg>
+      </div>
+      <div class="cap"><b>FIG-1.</b> One operator, one inventory. Solid = process flow, <span style="color:var(--control)">amber dashed = control signal</span>, <span style="color:var(--process)">blue dashed = recycle</span>, grey dashed = utility.</div>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="border-color:var(--ink)"></span> process stream</span>
+      <span><span class="sw" style="border-color:var(--control);border-top-style:dashed"></span> control signal</span>
+      <span><span class="sw" style="border-color:var(--process);border-top-style:dashed"></span> recycle</span>
+      <span><span class="sw" style="border-color:var(--muted);border-top-style:dashed"></span> utility</span>
+    </div>
+  </section>
+
+  <!-- 3. STREAM TABLE -->
+  <section>
+    <div class="sec-h"><span class="n">3.0</span><h2>Stream table</h2></div>
+    <p class="prose">Every line in the plant, with what it carries and where it goes. "Composition" is the data payload.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Tag</th><th>Stream</th><th>Phase</th><th>Composition / medium</th><th>To</th></tr></thead>
+        <tbody>
+          <tr><td class="tag">S1</td><td>Treatment definitions</td><td><span class="ph in">feed</span></td><td>name, type, schedule, colour <span class="mono">(meds[])</span></td><td>U-100</td></tr>
+          <tr><td class="tag">S2</td><td>Dose events</td><td><span class="ph in">feed</span></td><td>one-tap timestamps <span class="mono">(logs[])</span></td><td>U-100</td></tr>
+          <tr><td class="tag">S3</td><td>Symptom check-ins</td><td><span class="ph in">feed</span></td><td>flushes, sleep, mood ratings <span class="mono">(symptoms[])</span></td><td>U-100</td></tr>
+          <tr><td class="tag">S4</td><td>Journal entries</td><td><span class="ph in">feed</span> / <span class="ph pr">product</span></td><td>free text: food, movement, sleep, mood <span class="mono">(journal[])</span></td><td>U-100 / view</td></tr>
+          <tr><td class="tag">S5</td><td>Self-care / settings</td><td><span class="ph in">feed</span></td><td>preferences, milestones <span class="mono">(care{})</span></td><td>U-100</td></tr>
+          <tr><td class="tag">S6</td><td>Unlock code</td><td><span class="ph ct">control</span></td><td>string → SHA-256 compared to stored hash</td><td>U-410</td></tr>
+          <tr><td class="tag">S7</td><td>Persisted state</td><td>hold-up</td><td>one JSON blob <span class="mono">hrt-daily-v1</span></td><td>U-400 / U-500</td></tr>
+          <tr><td class="tag">S8</td><td>Due-today list</td><td>intermediate</td><td>computed doses due now</td><td>U-500 → Today</td></tr>
+          <tr><td class="tag">S9</td><td>Month render</td><td><span class="ph pr">product</span></td><td>colour-coded calendar (logged/planned/due)</td><td>Calendar</td></tr>
+          <tr><td class="tag">S10</td><td>Planned dates</td><td>recycle</td><td>tap-selected dates → back to S7</td><td>U-300</td></tr>
+          <tr><td class="tag">S11</td><td>Review export</td><td><span class="ph pr">product</span></td><td>summary for a clinician appointment</td><td>off-plant</td></tr>
+          <tr><td class="tag">S12</td><td>Offline bundle</td><td><span class="ph ut">utility</span></td><td>cached HTML/JS/images, versioned</td><td>U-600</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. UNIT OPS -->
+  <section>
+    <div class="sec-h"><span class="n">4.0</span><h2>Unit operations</h2></div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Tag</th><th>Unit</th><th>Chem-eng analogue</th><th>Function</th></tr></thead>
+        <tbody>
+          <tr><td class="tag">U-100</td><td>Capture</td><td>feed metering</td><td>Takes raw input from forms and one-tap controls.</td></tr>
+          <tr><td class="tag">U-200</td><td>Validate &amp; normalise</td><td>filtration / guard bed</td><td>Parses, type-checks and shapes data before it reaches inventory.</td></tr>
+          <tr><td class="tag">U-300</td><td>Store</td><td>hold-up tank</td><td>Single JSON inventory in <span class="mono">localStorage</span>; the plant's only vessel.</td></tr>
+          <tr><td class="tag">U-400</td><td>Scheduler</td><td>reactor / compute</td><td>Turns treatments + plan into "what's due today".</td></tr>
+          <tr><td class="tag">U-410</td><td>Paywall gate</td><td>control valve</td><td>Throttles output beyond the free limit until the unlock signal (S6) opens it.</td></tr>
+          <tr><td class="tag">U-500</td><td>Render</td><td>product finishing</td><td>Draws the four views the operator reads.</td></tr>
+          <tr><td class="tag">U-600</td><td>Service worker</td><td>utility loop</td><td>Offline buffer + versioned cache; keeps the plant running with no network.</td></tr>
+          <tr><td class="tag">U-700</td><td>Export</td><td>packaging / shipping</td><td>Produces the review summary that leaves the battery limits.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. CONTROL SYSTEM -->
+  <section>
+    <div class="sec-h"><span class="n">5.0</span><h2>Control &amp; quality system</h2></div>
+    <p class="prose">Quality here means the same four things it means in a plant: the right material (valid data), at the right rate (the gate), on the current revision (cache/release control), within limits (KPIs). Modelled as feedback loops: a <b>setpoint</b>, a <b>measurement</b>, a <b>controller</b>, and a <b>final control element</b>.</p>
+
+    <div class="fig">
+      <div class="scroll">
+        <svg viewBox="0 0 900 220" role="img" aria-label="Generic feedback control loop: setpoint into controller, controller drives the final control element acting on the process, a sensor measures the controlled variable and feeds back to the controller.">
+          <defs><marker id="ah2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="var(--ink)"/></marker></defs>
+          <rect class="box" x="30" y="86" width="120" height="48" rx="8"/><text class="sub" x="46" y="106" style="fill:var(--ink);font-size:12px">Setpoint</text><text class="sub" x="46" y="123">e.g. FREE_LIMIT=1</text>
+          <rect class="box proc" x="220" y="86" width="130" height="48" rx="8"/><text class="sub" x="236" y="106" style="fill:var(--ink);font-size:12px">Controller</text><text class="sub" x="236" y="123">validation / paywall.js</text>
+          <rect class="box" x="420" y="86" width="140" height="48" rx="8" style="stroke:var(--control)"/><text class="sub" x="436" y="106" style="fill:var(--ink);font-size:12px">Final element</text><text class="sub" x="436" y="123">accept / block write</text>
+          <rect class="box proc" x="630" y="86" width="120" height="48" rx="8"/><text class="sub" x="646" y="106" style="fill:var(--ink);font-size:12px">Process</text><text class="sub" x="646" y="123">the stored state</text>
+          <circle class="box" cx="690" cy="185" r="22"/><text class="sub" x="676" y="189" style="fill:var(--ink)">sensor</text>
+          <path class="flow" d="M150 110 H214" marker-end="url(#ah2)"/>
+          <path class="flow" d="M350 110 H414" marker-end="url(#ah2)"/>
+          <path class="flow" d="M560 110 H624" marker-end="url(#ah2)"/>
+          <path class="flow" d="M690 134 V163" marker-end="url(#ah2)"/>
+          <path class="flow" d="M668 185 H285 V134" marker-end="url(#ah2)"/>
+          <text class="sub" x="300" y="178">measured value fed back</text>
+        </svg>
+      </div>
+      <div class="cap"><b>FIG-2.</b> The pattern every loop below follows.</div>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Loop</th><th>Controlled variable</th><th>Measured</th><th>Controller</th><th>Final element</th><th>Layer</th></tr></thead>
+        <tbody>
+          <tr><td class="tag">LC-1</td><td>Data integrity</td><td>schema + JSON parse</td><td>validation layer</td><td>accept / reject write</td><td>regulatory (in-app)</td></tr>
+          <tr><td class="tag">LC-2</td><td>Dose-count gate</td><td><span class="mono">meds.length</span> vs limit</td><td><span class="mono">paywall.js</span></td><td>block <span class="mono">setItem</span></td><td>regulatory (in-app)</td></tr>
+          <tr><td class="tag">LC-3</td><td>Release freshness</td><td>cache version</td><td>service worker</td><td>network-first + cache bust</td><td>supervisory</td></tr>
+          <tr><td class="tag">LC-4</td><td>Change control</td><td>tests / preview / checks</td><td>PR review + CI</td><td>merge gate</td><td>supervisory / QA</td></tr>
+          <tr><td class="tag">LC-5</td><td>Content on-spec</td><td>JSON-LD valid, price consistent</td><td>audit script</td><td>block publish / fix</td><td>QA</td></tr>
+          <tr><td class="tag">LC-6</td><td>Outcome KPIs</td><td>activation, unlock %, retention</td><td>you, weekly review</td><td>backlog decisions</td><td>statistical (SPC)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pick">
+      <h3><span class="dot"></span>What I'd actually run</h3>
+      <p class="prose">Three tiers, cheapest-first, matched to a one-person local-first plant:</p>
+      <ul>
+        <li><b>Regulatory, in the app (keep):</b> a versioned schema with a <code>schemaVersion</code> field and a migration step on load, idempotent writes, and the data-layer gate you already have. This is your basic process control — it runs every batch, for free.</li>
+        <li><b>Supervisory, in CI (add):</b> one Playwright smoke test that proves the gate (1 treatment free, 2nd blocked, unlock works) plus HTML/JSON-LD/sitemap validators, run on every PR. This is the online analyzer — it catches off-spec before it ships, which is exactly the class of bug we hit with price and merge conflicts.</li>
+        <li><b>Statistical (add, later):</b> privacy-first, aggregate-only analytics (Plausible or Umami — no cookies, no PII) feeding ~4 KPIs with rough control limits. My strong preference is to keep this opt-in and off the critical path; the plant must run perfectly with zero telemetry.</li>
+      </ul>
+      <p class="note">Preference, stated plainly: invest in LC-1, LC-2 and LC-4 first. They are deterministic and cheap. Treat LC-6 as a dashboard, never as a gate.</p>
+    </div>
+  </section>
+
+  <!-- 6. SECURITY -->
+  <section>
+    <div class="sec-h"><span class="n">6.0</span><h2>Security management</h2></div>
+    <p class="prose">This is health data, so I model security the way process safety models a hazard: <b>independent layers of protection</b> (LOPA). Each ring is meant to hold on its own if the one outside it fails. The best layer is the innermost — the hazard designed out.</p>
+
+    <div class="fig">
+      <div class="scroll">
+        <svg viewBox="0 0 900 300" role="img" aria-label="Concentric layers of protection around the data: inherent design at the centre, then transport and platform controls, access control, integrity, and monitoring and recovery on the outside.">
+          <rect x="60" y="30" width="780" height="240" rx="10" fill="none" stroke="var(--safety)" stroke-width="1.4" stroke-dasharray="7 5"/>
+          <text class="sub" x="76" y="50" style="fill:var(--safety);font-weight:600">L5 · Monitor &amp; recover — vuln scan, backup/export, wipe</text>
+          <rect x="120" y="66" width="660" height="168" rx="10" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+          <text class="sub" x="136" y="86" style="fill:var(--ink)">L4 · Integrity — SHA-256 unlock, Subresource Integrity, pinned deps</text>
+          <rect x="190" y="102" width="520" height="96" rx="10" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+          <text class="sub" x="206" y="122" style="fill:var(--ink)">L3 · Access — device lock; optional app passcode / WebAuthn</text>
+          <rect x="255" y="134" width="390" height="34" rx="8" fill="none" stroke="var(--process)" stroke-width="1.4"/>
+          <text class="sub" x="271" y="155" style="fill:var(--process)">L2 · Platform — HTTPS/TLS, CSP, SW scope, security headers</text>
+          <rect class="box proc" x="360" y="200" width="180" height="2" style="opacity:0"/>
+          <circle cx="450" cy="150" r="2" fill="none"/>
+          <rect x="360" y="126" width="180" height="2" fill="none"/>
+          <g><rect x="372" y="118" width="156" height="34" rx="17" fill="color-mix(in srgb,var(--ok) 16%,var(--paper))" stroke="var(--ok)" stroke-width="1.4"/>
+          <text x="392" y="139" style="fill:var(--ok);font-family:var(--monoF);font-size:11.5px;font-weight:600">L1 · no server, no PII egress</text></g>
+        </svg>
+      </div>
+      <div class="cap"><b>FIG-3.</b> Layers of protection. L1 (inherent) is the strongest and the cheapest to keep.</div>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Layer</th><th>Control</th><th>Protects against</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="tag">L1</td><td>Local-first: no account, no backend, data never leaves device</td><td>breach, mass data loss, subpoena of a central store</td><td><span class="ph pr">in place</span></td></tr>
+          <tr><td class="tag">L2</td><td>TLS, Content-Security-Policy, security headers, SW scope limits</td><td>injection, tampering, mixed content</td><td><span class="ph ct">partial</span></td></tr>
+          <tr><td class="tag">L3</td><td>Device lock; optional in-app passcode / WebAuthn</td><td>shared-device snooping, casual access</td><td><span class="ph ut">proposed</span></td></tr>
+          <tr><td class="tag">L4</td><td>SHA-256 unlock check, Subresource Integrity, pinned dependencies</td><td>supply-chain swap, altered assets</td><td><span class="ph ct">partial</span></td></tr>
+          <tr><td class="tag">L5</td><td>Dependabot, header scans, data export + one-tap wipe</td><td>known CVEs, lost device, recovery</td><td><span class="ph ut">proposed</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pick sec">
+      <h3><span class="dot"></span>What I'd actually run</h3>
+      <ul>
+        <li><b>Bank L1 — it's your moat.</b> The single best security decision is already made: no server means no central breach. Resist every feature that would quietly add a backend (accounts, cloud sync) without a deliberate re-assessment, because it moves the hazard from "one lost phone" to "everyone at once".</li>
+        <li><b>Harden L2 this week:</b> a strict <code>Content-Security-Policy</code>, <code>Strict-Transport-Security</code>, <code>X-Content-Type-Options</code>, <code>Referrer-Policy</code> and frame-ancestors, set in <code>vercel.json</code>. Add Subresource-Integrity hashes to any third-party script. Cheap, high value.</li>
+        <li><b>L3 when it earns its place:</b> an optional 4–6 digit passcode or WebAuthn unlock, since this often lives on a shared family phone. Keep it optional — forced auth on a local-first app adds friction without adding much, and a forgotten code must never lock someone out of their own data.</li>
+        <li><b>L5 as hygiene:</b> Dependabot on the repo, and a plain <b>Export / Backup</b> plus <b>Erase all data</b> in settings — that is your disaster recovery, and it doubles as a GDPR/portability answer.</li>
+      </ul>
+      <p class="note">One honesty note, engineer to engineer: the paywall (U-410) is a <b>revenue control, not a security control</b>. A client-side gate deters, it does not enforce — real enforcement belongs to an app store's billing. Don't let it appear on the security LOPA; mislabelling a safeguard is how plants get surprised.</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <p>Model of software architecture, not clinical guidance. "On-spec" here means data integrity and privacy, not medical correctness — dosing decisions stay with a prescriber. Rev A · generated as an engineering reference for HRT Daily (hrtdaily.com).</p>
+  </div>
+
+</div>
