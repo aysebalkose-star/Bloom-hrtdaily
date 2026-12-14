@@ -1,5 +1,10 @@
 # HRT Daily — Process Model (Rev A)
 
+> ⚠️ **This is a target design, not a statement that all of it is built.** Some of this model is
+> running today (local-first storage, the paywall gate, the service worker, TLS + some headers);
+> the control loops and most security layers are **recommendations**. For exactly what exists vs.
+> what's proposed — every item flagged ✅ built / ◐ partial / ○ proposed — see **[`STATE.md`](./STATE.md)**.
+
 HRT Daily read the way a process engineer would read a plant: raw material streams in, unit
 operations in series, products out, with a **control layer** for quality and a **protection
 layer** for safety. It just runs in a browser instead of on a skid.
