@@ -14,34 +14,38 @@ Reddit can send real, warm traffic (people actively asking "how do you keep trac
 
 ---
 
-## Post 1 — r/Menopause / r/Perimenopause (value-first, NO link in the post)
-*Use this where app promo is restricted. Drop the link only in a reply if asked.*
+> **Before posting:** these drafts make no claim about your own health or family. Where you see
+> [square brackets], write your own true words or delete the line.
 
-**Title:** How do you all keep track of your HRT? I kept losing the plot with patch days
+## Post 1 — r/Menopause / r/Perimenopause (a question, NO link)
+**Title:** How do you keep track of your HRT, especially patch days?
 
 **Body:**
-> I'm on estradiol patches (twice a week) plus progesterone, and honestly the hardest part hasn't been the HRT itself — it's *remembering*. Which patch day is it? Did I actually change it Monday or am I thinking of last week? And every three months at my review I'm trying to reconstruct how I've felt from memory.
+> Full disclosure: I make a small HRT tracking app, so I'm asking partly to learn. I'm not linking it here.
 >
-> What's worked for you? Paper calendar, phone reminders, an app, a partner who nags you kindly? 😄
+> For those of you on patches, gel or progesterone: how do you remember what you've taken and what's due? Paper calendar, phone alarm, notes on the box, an app, a patient partner?
 >
-> I've started jotting a one-line note each day about sleep/mood/hot flushes too, and weirdly that's been the most useful bit — I can actually *see* whether things are improving instead of guessing.
->
-> Curious what systems other people have landed on.
+> And what goes wrong with your system? I'd love to hear the annoying bits.
 
-*(If someone replies "what do you use?": )*
-> I ended up making a little tracker for myself because nothing simple existed — happy to share the link if that's allowed here, don't want to break any rules. It's free to try and there's no account/sign-up.
+*(Only if someone asks for the app, and the rules allow it:)*
+> It's called HRT Daily (hrtdaily.com). I made it. It's free for one treatment, there's no account, and what you enter stays on your phone.
 
 ---
 
-## Post 2 — r/Menopause (story + soft mention, where rules allow a link)
-**Title:** The thing that finally stopped me second-guessing my HRT
+## Post 2 — r/Menopause (useful tip, link only where rules allow)
+**Title:** A one-line daily note can make your HRT review easier
 
 **Body:**
-> Small thing but it changed my week-to-week: I started tracking every dose and a one-line "how I feel" note. After about three weeks I could actually look back and go "oh, the night sweats really have eased" instead of relying on my (menopausal 🙃) memory. It also made my review appointment so much easier — I just showed my notes.
+> At a review you're often asked how the last three months have been, and it's hard to answer from memory. A simple format that takes seconds a day:
 >
-> I couldn't find anything that was both simple and private (most apps want an account and your email), so I ended up building my own: **HRT Daily** — it's a web app, works offline, and nothing leaves your phone. Free to track one treatment; there's a one-off unlock if you want the full thing. Not trying to spam — just genuinely think the "write one line a day" habit helps, whatever tool you use.
+> - what you took or changed (patch, gel, tablet)
+> - sleep, 0 to 5
+> - flushes or night sweats, 0 to 5
+> - mood, in a few words
 >
-> Link's in my profile / happy to drop it in a comment if that's OK with the mods.
+> Before the appointment, compare the first week with the last week and write down your top two questions. Paper works perfectly well for this.
+>
+> Disclosure: I make an HRT tracking app, so I think about this a lot. Happy to share it if the mods are fine with that.
 
 ---
 
@@ -49,25 +53,24 @@ Reddit can send real, warm traffic (people actively asking "how do you keep trac
 **Title:** I built a private, offline menopause HRT tracker (PWA, no account, data stays on device)
 
 **Body:**
-> My partner kept losing track of patch days on HRT, and every tracker we found wanted an account and uploaded health data to a cloud. So I built **HRT Daily** — a PWA that stores everything in local storage, works fully offline, and has no backend at all.
+> [One true sentence on why you made it.] HRT Daily is a PWA that keeps everything in local storage, works offline and has no backend.
 >
-> Stack: plain HTML/CSS/JS, service worker for offline + instant updates, localStorage for data. The interesting bits were (a) a soft client-side paywall (freemium: first treatment free, SHA-256-hashed unlock code for the rest) with no server, and (b) a network-first SW so updates land immediately without stale caches.
+> Plain HTML/CSS/JS, a service worker for offline use, and a soft client-side paywall: the first treatment is free and a one-time $39 code unlocks the rest.
 >
-> Live: https://hrtdaily.com — feedback on the approach (especially the no-backend paywall) very welcome.
+> Live: https://hrtdaily.com. I'd welcome feedback, especially on the no-backend paywall.
 
 ---
 
-## Comment templates (drop the link naturally when someone asks)
+## Comment templates
 **When someone asks how to track HRT:**
-> I use HRT Daily (hrtdaily.com) — full disclosure, I made it. It's free to track your first treatment, no account, everything stays on your phone. The daily one-line journal is the part I'd recommend even if you use something else.
+> Whatever you use, write it down at the moment you take it, and put patch changes on two fixed days. I make an app for this, HRT Daily (hrtdaily.com), free for one treatment, but a paper calendar works too.
 
 **When someone worries about privacy of health apps:**
-> If privacy's the concern, look for something with no account and no cloud. I ended up building HRT Daily for exactly that reason — it's offline and stores everything locally, nothing gets uploaded.
+> Look for one with no account and no cloud storage, and check the privacy page. Disclosure: I make one like that, HRT Daily. What you enter stays on your device.
+
+**When someone asks a medical question:** don't answer it. Suggest their prescriber or pharmacist.
 
 ---
 
-## Cadence suggestion
-- Week 1: comment helpfully in r/Menopause & r/Perimenopause (no links), build a little karma.
-- Week 2: Post 3 in r/SideProject or r/pwa (maker-friendly, link OK).
-- Week 3: Post 1 (value-first) in r/Perimenopause; share link only in replies.
-- Week 4: Post 2 in r/Menopause **only if** their rules allow a link — otherwise keep it link-free and let people ask.
+## Cadence
+Follow [`../FOUR-WEEK-PLAN.md`](../FOUR-WEEK-PLAN.md).

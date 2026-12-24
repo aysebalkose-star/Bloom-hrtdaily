@@ -109,7 +109,7 @@ women's health, health tracker, symptom tracker, offline app, pwa, privacy
 ## 7) Comments / blurbs (for "pitch" fields, maker comments & review seeds)
 
 **Maker / "why I built this" comment (Product Hunt, Indie Hackers, AlternativeTo):**
-> I kept forgetting which patch day I was on — and whether my HRT was even working. Nothing out there was simple *and* private, so I built HRT Daily: a tiny, offline tracker for menopause hormone therapy. No account, no cloud — everything stays on your own phone. It's free to track your first treatment; a one-off $39 unlocks the rest (no subscription). Would genuinely love feedback from anyone navigating menopause. 💛
+> [One true sentence on why you made it.] I built HRT Daily: a small, private, offline tracker for menopause hormone therapy. No account, no cloud — everything stays on your own phone. It's free to track your first treatment; a one-off $39 unlocks the rest (no subscription). Would genuinely love feedback from anyone navigating menopause. 💛
 
 **One-line pitch (directory "short pitch" field):**
 > The private, offline way to track your menopause HRT — patches, pills, gels and pellets, with a one-tap daily log and a month planner.
@@ -117,8 +117,8 @@ women's health, health tracker, symptom tracker, offline app, pwa, privacy
 **Elevator pitch (2 sentences):**
 > HRT Daily is a private, offline tracker for menopause hormone therapy. See what's due today, plan your month, log doses in one tap, and journal how you feel — all stored only on your device, no account needed.
 
-**Review seed (if you invite early users to leave an honest review — never fake these):**
-> Finally an HRT tracker that doesn't want an account or my email. I use it for my estradiol patches and progesterone — the "today" view and the colour-coded calendar mean I stop second-guessing myself. Simple and private.
+**Asking for a review (send to real users; never write the review for them):**
+> Thank you for using HRT Daily. If you have two minutes, an honest review would really help other women decide. What do you use it for, and what would you change?
 
 ---
 
