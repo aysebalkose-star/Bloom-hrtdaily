@@ -36,6 +36,9 @@
           <div style="display:flex;align-items:center;">
             <button onClick="{{ goHome }}" style="border:none;background:none;font-family:'Newsreader',serif;font-size:24px;font-weight:700;letter-spacing:0.03em;color:oklch(47% 0.125 245);cursor:pointer;padding:0;">HRT Daily</button>
             <div style="flex:1;"></div>
+            <sc-if value="{{ showUnlock }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ openUnlock }}" style="border:1.5px solid oklch(47% 0.125 245);background:#FFF;color:oklch(47% 0.125 245);font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;cursor:pointer;margin-right:8px;display:inline-flex;align-items:center;gap:5px;" style-hover="background:oklch(98.2% 0.008 245);">✦ Unlock</button>
+            </sc-if>
             <a href="{{ reviewUrl }}" target="_blank" style="text-decoration:none;border:1.5px solid oklch(52% 0.14 340);background:oklch(52% 0.14 340);color:#FFF;font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;">★ Review</a>
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
@@ -162,6 +165,24 @@
               </sc-for>
             </div>
           </sc-if>
+          <a href="./blog.html" target="_blank" style="text-decoration:none;border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;" style-hover="background:oklch(98.2% 0.008 245);">
+            <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 240);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:oklch(47% 0.125 245);">✎</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
+              <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Read the blog</div>
+              <div style="font-size:13px;color:oklch(48% 0.038 246);">HRT tips, journaling &amp; menopause stories</div>
+            </div>
+            <div style="font-size:16px;color:oklch(47% 0.125 245);font-weight:700;">→</div>
+          </a>
+          <sc-if value="{{ showUnlock }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ openUnlock }}" style="border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;width:100%;" style-hover="background:oklch(98.2% 0.008 245);">
+              <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 245);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:oklch(47% 0.125 245);">✦</div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
+                <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Unlock more treatments</div>
+                <div style="font-size:13px;color:oklch(48% 0.038 246);">One-off $39 — track as many as you need</div>
+              </div>
+              <div style="font-size:16px;color:oklch(47% 0.125 245);font-weight:700;">→</div>
+            </button>
+          </sc-if>
           <a href="{{ reviewUrl }}" target="_blank" style="text-decoration:none;border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;" style-hover="background:oklch(98.2% 0.008 245);">
             <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 240);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:oklch(47% 0.125 245);">★</div>
             <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
@@ -196,14 +217,14 @@
               <sc-for list="{{ calWeeks }}" as="wk" hint-placeholder-count="5">
                 <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;">
                   <sc-for list="{{ wk.days }}" as="d" hint-placeholder-count="7">
-                    <div style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 7px 2px;border-radius:12px;background:{{ d.bg }};min-height:60px;">
+                    <button onClick="{{ d.onTap }}" style="border:none;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 7px 2px;border-radius:12px;background:{{ d.bg }};min-height:60px;cursor:{{ d.cursor }};width:100%;">
                       <div style="font-size:14px;font-weight:600;color:{{ d.fg }};">{{ d.num }}</div>
                       <div style="display:flex;flex-direction:column;gap:2px;width:100%;align-items:center;">
                         <sc-for list="{{ d.bars }}" as="t" hint-placeholder-count="0">
                           <div style="width:80%;height:6px;border-radius:99px;background:{{ t.bg }};border:1.5px solid {{ t.border }};"></div>
                         </sc-for>
                       </div>
-                    </div>
+                    </button>
                   </sc-for>
                 </div>
               </sc-for>
@@ -385,6 +406,44 @@
       </div>
     </sc-if>
 
+    <!-- DAY ACTION MENU -->
+    <sc-if value="{{ dayMenuOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeDayMenu }}" style="position:fixed;inset:0;background:rgba(22,40,58,0.35);display:flex;align-items:flex-end;justify-content:center;z-index:50;">
+        <div onClick="{{ stopClick }}" style="width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:oklch(98.6% 0.007 245);border-radius:24px 24px 0 0;padding:26px 22px 34px 22px;display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="flex:1;font-family:'Newsreader',serif;font-size:22px;font-weight:700;color:oklch(26% 0.05 250);">{{ dayMenuLabel }}</div>
+            <button onClick="{{ closeDayMenu }}" style="border:1.5px solid oklch(90% 0.022 245);background:oklch(98.2% 0.008 245);color:oklch(47% 0.125 245);font-weight:700;font-size:15px;cursor:pointer;padding:8px 16px;border-radius:99px;">Close</button>
+          </div>
+          <sc-if value="{{ dayNoMeds }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:15px;color:oklch(48% 0.038 246);line-height:1.5;">Add your first treatment, then come back to this day to log or plan a dose.</div>
+          </sc-if>
+          <sc-if value="{{ dayHasMeds }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:9px;">
+              <div style="font-weight:700;font-size:15px;color:oklch(33% 0.045 248);">Log a dose on this day</div>
+              <sc-for list="{{ dayLogItems }}" as="m" hint-placeholder-count="2">
+                <button onClick="{{ m.onTap }}" style="border:1.5px solid oklch(90% 0.022 245);background:#FFF;border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:11px;cursor:pointer;text-align:left;width:100%;" style-hover="background:oklch(98.2% 0.008 245);">
+                  <div style="width:12px;height:12px;border-radius:99px;background:{{ m.deep }};"></div>
+                  <div style="flex:1;font-size:15px;font-weight:600;color:oklch(33% 0.045 248);">{{ m.name }}</div>
+                  <div style="font-size:13px;font-weight:700;color:oklch(47% 0.125 245);">Log ✓</div>
+                </button>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:9px;">
+              <div style="font-weight:700;font-size:15px;color:oklch(33% 0.045 248);">Plan a dose on this day</div>
+              <sc-for list="{{ dayPlanItems }}" as="m" hint-placeholder-count="2">
+                <button onClick="{{ m.onTap }}" style="border:1.5px solid {{ m.border }};background:{{ m.bg }};border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:11px;cursor:pointer;text-align:left;width:100%;">
+                  <div style="width:12px;height:12px;border-radius:99px;background:{{ m.deep }};"></div>
+                  <div style="flex:1;font-size:15px;font-weight:600;color:oklch(33% 0.045 248);">{{ m.name }}</div>
+                  <div style="font-size:17px;font-weight:700;color:{{ m.deep }};">{{ m.mark }}</div>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <button onClick="{{ dayAddTreatment }}" style="border:none;background:oklch(47% 0.125 245);color:#FFF;font-weight:700;font-size:16px;padding:14px;border-radius:14px;cursor:pointer;">+ Add a treatment</button>
+        </div>
+      </div>
+    </sc-if>
+
     <!-- BOTTOM NAV -->
     <div style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:rgba(246,249,252,0.96);border-top:1.5px solid oklch(90% 0.022 245);display:flex;flex-direction:row;padding-top:10px;padding-bottom:14px;padding-left:8px;padding-right:8px;z-index:40;">
       <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="5">
@@ -399,7 +458,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: &quot;440px&quot;, &quot;height&quot;: &quot;900px&quot;}, &quot;reviewUrl&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;https://payhip.com/YOUR-PRODUCT&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Reviews&quot;}}">
 class Component extends DCLogic {
-  state = { view: 'today', data: { meds: [], logs: [], symptoms: {}, journal: [], care: {} }, showAdd: false, form: { name: '', method: 'patch', interval: 3.5, colorIdx: 0 }, editingId: null, formError: false, journalDraft: '', milestone: false, loaded: false, calOffset: 0, plannerId: null, plannerOffset: 0 };
+  state = { view: 'today', data: { meds: [], logs: [], symptoms: {}, journal: [], care: {} }, showAdd: false, form: { name: '', method: 'patch', interval: 3.5, colorIdx: 0 }, editingId: null, formError: false, journalDraft: '', milestone: false, loaded: false, calOffset: 0, plannerId: null, plannerOffset: 0, dayMenu: null };
 
   COLORS = [
     { name: 'Sky',        tint: 'oklch(93.5% 0.03 245)', deep: 'oklch(52% 0.125 245)' },
@@ -563,10 +622,10 @@ class Component extends DCLogic {
     });
     upcoming.sort((a, b) => a.ts - b.ts);
     const calWeeks = this.monthGrid(cal).map(row => ({ days: row.map(d => {
-      if (d === null) return { num: '', bg: 'transparent', fg: 'oklch(52% 0.035 246)', bars: [] };
+      if (d === null) return { num: '', bg: 'transparent', fg: 'oklch(52% 0.035 246)', bars: [], cursor: 'default', onTap: () => {} };
       const k = this.dayKey(new Date(cal.getFullYear(), cal.getMonth(), d));
       const isToday = k === todayKey;
-      return { num: String(d), bg: isToday ? 'oklch(93.5% 0.03 240)' : 'transparent', fg: isToday ? 'oklch(47% 0.125 245)' : 'oklch(33% 0.045 248)', bars: (barsByDay[k] || []).slice(0, 3) };
+      return { num: String(d), bg: isToday ? 'oklch(93.5% 0.03 240)' : 'transparent', fg: isToday ? 'oklch(47% 0.125 245)' : 'oklch(33% 0.045 248)', bars: (barsByDay[k] || []).slice(0, 3), cursor: 'pointer', onTap: () => this.setState({ dayMenu: k }) };
     }) }));
     const legendItems = data.meds.map(med => ({ name: med.name, deep: this.colorOf(med).deep }));
 
@@ -602,6 +661,28 @@ class Component extends DCLogic {
       };
     }
 
+    const isPro = (() => { try { return localStorage.getItem('hrtd_pro') === '1'; } catch (e) { return false; } })();
+    const dmKey = this.state.dayMenu;
+    let dayMenuVals = { dayMenuOpen: false };
+    if (dmKey) {
+      const dmDate = new Date(dmKey + 'T12:00');
+      dayMenuVals = {
+        dayMenuOpen: true,
+        dayMenuLabel: dmDate.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }),
+        closeDayMenu: () => this.setState({ dayMenu: null }),
+        dayHasMeds: data.meds.length > 0, dayNoMeds: this.state.loaded && data.meds.length === 0,
+        dayLogItems: data.meds.map(med => { const C = this.colorOf(med); return {
+          name: med.name, deep: C.deep,
+          onTap: () => { this.save(Object.assign({}, data, { logs: [...data.logs, { id: Date.now(), medId: med.id, ts: dmDate.getTime() }] })); this.setState({ dayMenu: null }); }
+        }; }),
+        dayPlanItems: data.meds.map(med => { const C = this.colorOf(med); const planned = med.planned || []; const on = planned.includes(dmKey); return {
+          name: med.name, deep: C.deep, mark: on ? '✓' : '+',
+          bg: on ? C.tint : '#FFF', border: on ? C.deep : 'oklch(90% 0.022 245)',
+          onTap: () => { const next = on ? planned.filter(x => x !== dmKey) : [...planned, dmKey].sort(); this.save(Object.assign({}, data, { meds: data.meds.map(m => m.id === med.id ? Object.assign({}, m, { planned: next }) : m) })); }
+        }; }),
+        dayAddTreatment: () => this.setState({ dayMenu: null, showAdd: true, editingId: null, formError: false, form: { name: '', method: 'patch', interval: 3.5, colorIdx: this.nextColorIdx(data.meds) } })
+      };
+    }
     const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
 
     const journalItems = [...data.journal].sort((a, b) => b.ts - a.ts).map(j => ({
@@ -636,6 +717,7 @@ class Component extends DCLogic {
       hasMeds: data.meds.length > 0, noMeds: this.state.loaded && data.meds.length === 0,
       medCards, journalItems, historyItems, legendItems,
       calTitle, calWeeks,
+      isPro, showUnlock: !isPro, openUnlock: () => { try { if (window.hrtdUnlock) window.hrtdUnlock(); } catch (e) {} },
       calWeekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(w => ({ label: w })),
       calPrev: () => this.setState({ calOffset: this.state.calOffset - 1 }),
       calNext: () => this.setState({ calOffset: this.state.calOffset + 1 }),
@@ -719,7 +801,7 @@ class Component extends DCLogic {
         this.save(Object.assign({}, data, { meds }));
         this.setState({ showAdd: false, editingId: null, view: 'today' });
       }
-    }, plannerVals);
+    }, plannerVals, dayMenuVals);
   }
 }
 </script>
