@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="660" viewBox="0 0 1040 660" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <style>
+    .bg{fill:#F6F9FC;}
+    .lane{font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;}
+    .card{rx:12;ry:12;stroke-width:1.5;}
+    .ct{font-size:14px;font-weight:700;fill:#22364F;}
+    .cs{font-size:11px;fill:#5A6B80;}
+    .core{fill:#22364F;}
+    .coret{font-size:18px;font-weight:800;fill:#ffffff;}
+    .cores{font-size:12px;fill:#CBDBEC;}
+    .inuse{fill:#E7F2EE;stroke:#4F9E8C;}
+    .target{fill:#FBEEDD;stroke:#D98A3D;}
+    .shelf{fill:#EEF3FA;stroke:#9DB0C2;stroke-dasharray:5 4;}
+    .flow{stroke:#4F9E8C;stroke-width:2;fill:none;}
+    .flowt{stroke:#D98A3D;stroke-width:2;fill:none;stroke-dasharray:6 4;}
+    .flows{stroke:#9DB0C2;stroke-width:1.5;fill:none;stroke-dasharray:4 4;}
+  </style>
+  <rect class="bg" x="0" y="0" width="1040" height="660"/>
+  <text x="34" y="40" font-size="22" font-weight="800" fill="#22364F">HRT Daily — Stack &amp; Integrations</text>
+  <text x="34" y="62" font-size="13" fill="#5A6B80">Legend: solid green = in use today &#183; amber dashed = planned target &#183; grey dashed = available, not yet wired</text>
+
+  <!-- CORE -->
+  <rect class="core" x="410" y="286" width="220" height="92" rx="14"/>
+  <text class="coret" x="520" y="322" text-anchor="middle">HRT Daily</text>
+  <text class="cores" x="520" y="344" text-anchor="middle">static PWA &#183; no backend</text>
+  <text class="cores" x="520" y="361" text-anchor="middle">localStorage &#183; service worker</text>
+
+  <!-- LANE LABELS -->
+  <text class="lane" x="34" y="100" fill="#3C8A74">In use &#10003;</text>
+  <text class="lane" x="770" y="100" fill="#8A95A3">On the shelf &#8212; would help &#9675;</text>
+  <text class="lane" x="430" y="470" fill="#C07A2E">Target &#9675;</text>
+
+  <!-- IN USE (left) -->
+  <g>
+    <rect class="card inuse" x="34" y="120" width="250" height="56" rx="12"/>
+    <text class="ct" x="48" y="144">Vercel</text><text class="cs" x="48" y="162">Hosting + CI/CD, PR previews</text>
+    <rect class="card inuse" x="34" y="190" width="250" height="56" rx="12"/>
+    <text class="ct" x="48" y="214">GitHub</text><text class="cs" x="48" y="232">Source + draft-PR review flow</text>
+    <rect class="card inuse" x="34" y="260" width="250" height="56" rx="12"/>
+    <text class="ct" x="48" y="284">Payhip</text><text class="cs" x="48" y="302">Checkout &#183; $39 one-time (b/1Rwq8)</text>
+    <rect class="card inuse" x="34" y="330" width="250" height="56" rx="12"/>
+    <text class="ct" x="48" y="354">balkose.com</text><text class="cs" x="48" y="372">Canonical content cross-posts</text>
+  </g>
+  <path class="flow" d="M284 148 C 350 150, 370 300, 408 312"/>
+  <path class="flow" d="M284 218 C 350 230, 372 305, 408 320"/>
+  <path class="flow" d="M284 288 C 340 300, 372 322, 408 330"/>
+  <path class="flow" d="M284 358 C 350 350, 372 345, 408 346"/>
+
+  <!-- ON THE SHELF (right) -->
+  <g>
+    <rect class="card shelf" x="756" y="120" width="250" height="52" rx="12"/>
+    <text class="ct" x="770" y="142">Buffer</text><text class="cs" x="770" y="159">Schedule blog &#8594; social</text>
+    <rect class="card shelf" x="756" y="182" width="250" height="52" rx="12"/>
+    <text class="ct" x="770" y="204">Plausible / Umami</text><text class="cs" x="770" y="221">Privacy analytics &#8594; LC-6 KPIs</text>
+    <rect class="card shelf" x="756" y="244" width="250" height="52" rx="12"/>
+    <text class="ct" x="770" y="266">GitHub Actions CI</text><text class="cs" x="770" y="283">Gate smoke test &#8594; LC-4</text>
+    <rect class="card shelf" x="756" y="306" width="250" height="52" rx="12"/>
+    <text class="ct" x="770" y="328">Dependabot</text><text class="cs" x="770" y="345">Dependency CVEs &#8594; L5</text>
+    <rect class="card shelf" x="756" y="368" width="250" height="52" rx="12"/>
+    <text class="ct" x="770" y="390">Search Console</text><text class="cs" x="770" y="407">Index coverage &#38; search data</text>
+    <rect class="card shelf" x="756" y="430" width="250" height="52" rx="12"/>
+    <text class="ct" x="770" y="452">Canva / Adobe Express</text><text class="cs" x="770" y="469">Cover art, pins, store assets</text>
+  </g>
+  <path class="flows" d="M756 146 C 700 160, 660 300, 632 316"/>
+  <path class="flows" d="M756 208 C 700 230, 662 312, 632 324"/>
+  <path class="flows" d="M756 270 C 690 300, 662 326, 632 332"/>
+  <path class="flows" d="M756 332 C 700 340, 668 340, 632 340"/>
+  <path class="flows" d="M756 394 C 700 380, 668 352, 632 348"/>
+  <path class="flows" d="M756 456 C 690 420, 662 360, 632 356"/>
+
+  <!-- TARGET (bottom) -->
+  <rect class="card target" x="395" y="486" width="250" height="56" rx="12"/>
+  <text class="ct" x="409" y="510">Google Play (TWA)</text><text class="cs" x="409" y="528">Android distribution &#183; assetlinks + PLAY.md</text>
+  <path class="flowt" d="M520 486 L 520 380"/>
+
+  <text x="34" y="636" font-size="11" fill="#9DB0C2">Source of truth: docs/STATE.md &#167;2. Update a card's lane when you wire or retire an integration.</text>
+</svg>

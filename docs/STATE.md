@@ -1,15 +1,15 @@
-# HRT Daily — System State &amp; Next Steps
+# HRT Daily — System State & Next Steps
 
 **This is the source of truth.** If you are a person or an AI picking this project up, read this
 file first, then [`PROCESS-MODEL.md`](./PROCESS-MODEL.md) for the architecture diagrams.
 
-> **Legend:** ✅ Built &amp; live · ◐ Partial · ○ Proposed (design only, not in the code yet)
+> **Legend:** ✅ Built & live · ◐ Partial · ○ Proposed (design only, not in the code yet)
 >
 > The process model (PFD, control loops, security layers) is a **target design**. Some of it is
 > real today and some is a recommendation. This page is what separates the two. When you change
 > what's built, update the status flags here in the same PR.
 
-_Last verified against the code: 2026-12-13._
+_Last verified against the code: 2026-12-24._
 
 ---
 
@@ -32,11 +32,51 @@ unlimited treatments via a soft client-side gate + Payhip checkout.
 
 ---
 
-## 2 · Component inventory (what's actually in the repo)
+## 2 · Stack & integrations (what it runs on + what's on the shelf)
+
+Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
+(source: [`diagrams/stack-integrations.svg`](./diagrams/stack-integrations.svg)).
+
+![HRT Daily stack and integrations map](./diagrams/stack-integrations.png)
+
+**In use today ✅** — wired into the project and relied on:
+
+| Service | Role | Where it shows up |
+|---|---|---|
+| Vercel | Hosting + CI/CD (auto-deploy `main`, PR previews) | `vercel.json`, `.vercelignore` |
+| GitHub | Source control + draft-PR review flow | the repo itself |
+| Payhip | Checkout / payments ($39 one-time) | buy buttons in `index.html`, `paywall.js` |
+| balkose.com (`aysebalkose-star/balkose`) | Canonical content cross-posts | `/blog/hrt-daily/` on that repo |
+| Browser `localStorage` | The only datastore (no backend) | `app.html` + `support.js` |
+| Service worker | Offline / PWA cache | `sw.js` (cache `hrtdaily-v14`) |
+
+**Target ○** — planned, not live:
+
+| Service | Role | State |
+|---|---|---|
+| Google Play (TWA) | Android distribution | placeholder `assetlinks.json`; see `PLAY.md` |
+
+**On the shelf — available, would help ○** — not yet wired in:
+
+| Service | What it would add | Backlog link |
+|---|---|---|
+| GitHub Actions CI | Gate smoke test + HTML/JSON-LD/sitemap validators | §6 item 2 (LC-4) |
+| Dependabot | Dependency CVE alerts | §6 item 5 (L5) |
+| Plausible / Umami | Privacy-first, opt-in analytics → the KPI loop | §6 item 7 (LC-6) |
+| Buffer | Schedule blog → social (Pinterest/Reddit drafts already in `marketing/`) | content ops |
+| Google Search Console | Index coverage + search analytics | SEO ops |
+| Canva / Adobe Express | Cover art, pins, store/listing assets | marketing assets |
+
+> Keep this honest the same way as the rest of the file: when you wire an integration in, move its
+> row up to **In use ✅** and update the diagram; when you retire one, move it down.
+
+---
+
+## 3 · Component inventory (what's actually in the repo)
 
 | Area | File(s) | Status | Notes |
 |---|---|---|---|
-| Landing page | `index.html` | ✅ | hero, pricing ($39), FAQ, JSON-LD, mobile-install buttons |
+| Landing page | `index.html` | ✅ | header (logo + Download app + Open the app), headline, app screenshot, FAQ, JSON-LD |
 | The app | `app.html` + `support.js` | ✅ | Today / Calendar / Planner / Journal; exported from Claude Design |
 | Paywall gate | `paywall.js` | ✅ | `FREE_LIMIT=1`, SHA-256 unlock, floating unlock button, modal |
 | Offline / cache | `sw.js` | ✅ | network-first HTML/JS, cache-first images, cache `hrtdaily-v14` |
@@ -50,7 +90,7 @@ unlimited treatments via a soft client-side gate + Payhip checkout.
 
 ---
 
-## 3 · Control / quality system — status
+## 4 · Control / quality system — status
 
 Full design in [`PROCESS-MODEL.md` §2](./PROCESS-MODEL.md#2--control--quality-system).
 
@@ -65,7 +105,7 @@ Full design in [`PROCESS-MODEL.md` §2](./PROCESS-MODEL.md#2--control--quality-s
 
 ---
 
-## 4 · Security system — status
+## 5 · Security system — status
 
 Full design in [`PROCESS-MODEL.md` §3](./PROCESS-MODEL.md#3--security-management). Modelled as layers of protection.
 
@@ -83,7 +123,7 @@ Full design in [`PROCESS-MODEL.md` §3](./PROCESS-MODEL.md#3--security-managemen
 
 ---
 
-## 5 · Next steps (prioritised backlog)
+## 6 · Next steps (prioritised backlog)
 
 Ordered by value-for-effort. Each is a small, self-contained PR.
 
@@ -103,21 +143,23 @@ Ordered by value-for-effort. Each is a small, self-contained PR.
 
 ---
 
-## 6 · How to work in this repo (conventions)
+## 7 · How to work in this repo (conventions)
 
 - Branch: do work on `claude/hrt-tracker-github-vercel-zmj8h7`; after a PR merges, restart it from
   `main` (`git fetch origin main && git checkout -B <branch> origin/main`).
 - Open a **draft PR** for every change; Vercel builds a preview automatically. The owner merges.
 - `docs/` and `marketing/` are in `.vercelignore` → reference only, never served on the live site.
 - GitHub API in automation is via `gh api` (REST), not the GraphQL porcelain.
-- Keep this file honest: when you build something from §5, flip its flag in §2–4 **in the same PR**.
+- Keep this file honest: when you build something from §6, flip its flag in §2–5 **in the same PR**.
 
 ---
 
-## 7 · For a fresh AI / new chat — start here
+## 8 · For a fresh AI / new chat — start here
 
 1. Read this file, then `docs/PROCESS-MODEL.md`.
 2. Treat the flags as truth: ✅ exists, ◐ half-done, ○ not built.
-3. If asked to "improve security" or "add quality control", pick the next ○/◐ item from §5 rather
+3. For the tool/service picture at a glance, read §2 (and its diagram) — in use vs. target vs. shelf.
+4. If asked to "improve security" or "add quality control", pick the next ○/◐ item from §6 rather
    than assuming any of it already runs.
-4. Don't describe a proposed layer as if it's live. If you build one, update §2–4 here.
+5. Don't describe a proposed layer or integration as if it's live. If you build one, update §2–5 here.
+</content>
