@@ -90,6 +90,8 @@
     ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
   }
 
-  mountUnlockButton();
+  // The persistent unlock entry now lives in the app's "More" tab (app.html),
+  // which calls window.hrtdUnlock(). The paywall also still appears automatically
+  // when someone tries to save a second treatment. (mountUnlockButton kept for ref.)
   window.hrtdUnlock = showPaywall;
 })();

@@ -36,6 +36,9 @@
           <div style="display:flex;align-items:center;">
             <button onClick="{{ goHome }}" style="border:none;background:none;font-family:'Newsreader',serif;font-size:24px;font-weight:700;letter-spacing:0.03em;color:oklch(47% 0.125 245);cursor:pointer;padding:0;">HRT Daily</button>
             <div style="flex:1;"></div>
+            <sc-if value="{{ showUnlock }}" hint-placeholder-val="{{ false }}">
+              <button onClick="{{ openUnlock }}" style="border:1.5px solid oklch(47% 0.125 245);background:#FFF;color:oklch(47% 0.125 245);font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;cursor:pointer;margin-right:8px;display:inline-flex;align-items:center;gap:5px;" style-hover="background:oklch(98.2% 0.008 245);">✦ Unlock</button>
+            </sc-if>
             <a href="{{ reviewUrl }}" target="_blank" style="text-decoration:none;border:1.5px solid oklch(52% 0.14 340);background:oklch(52% 0.14 340);color:#FFF;font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;">★ Review</a>
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
@@ -162,6 +165,24 @@
               </sc-for>
             </div>
           </sc-if>
+          <a href="./blog.html" target="_blank" style="text-decoration:none;border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;" style-hover="background:oklch(98.2% 0.008 245);">
+            <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 240);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:oklch(47% 0.125 245);">✎</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
+              <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Read the blog</div>
+              <div style="font-size:13px;color:oklch(48% 0.038 246);">HRT tips, journaling &amp; menopause stories</div>
+            </div>
+            <div style="font-size:16px;color:oklch(47% 0.125 245);font-weight:700;">→</div>
+          </a>
+          <sc-if value="{{ showUnlock }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ openUnlock }}" style="border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;width:100%;" style-hover="background:oklch(98.2% 0.008 245);">
+              <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 245);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:oklch(47% 0.125 245);">✦</div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
+                <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Unlock more treatments</div>
+                <div style="font-size:13px;color:oklch(48% 0.038 246);">One-off $39 — track as many as you need</div>
+              </div>
+              <div style="font-size:16px;color:oklch(47% 0.125 245);font-weight:700;">→</div>
+            </button>
+          </sc-if>
           <a href="{{ reviewUrl }}" target="_blank" style="text-decoration:none;border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;" style-hover="background:oklch(98.2% 0.008 245);">
             <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 240);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:oklch(47% 0.125 245);">★</div>
             <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
@@ -196,14 +217,14 @@
               <sc-for list="{{ calWeeks }}" as="wk" hint-placeholder-count="5">
                 <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;">
                   <sc-for list="{{ wk.days }}" as="d" hint-placeholder-count="7">
-                    <div style="display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 7px 2px;border-radius:12px;background:{{ d.bg }};min-height:60px;">
+                    <button onClick="{{ d.onTap }}" style="border:none;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 7px 2px;border-radius:12px;background:{{ d.bg }};min-height:60px;cursor:{{ d.cursor }};width:100%;">
                       <div style="font-size:14px;font-weight:600;color:{{ d.fg }};">{{ d.num }}</div>
                       <div style="display:flex;flex-direction:column;gap:2px;width:100%;align-items:center;">
                         <sc-for list="{{ d.bars }}" as="t" hint-placeholder-count="0">
                           <div style="width:80%;height:6px;border-radius:99px;background:{{ t.bg }};border:1.5px solid {{ t.border }};"></div>
                         </sc-for>
                       </div>
-                    </div>
+                    </button>
                   </sc-for>
                 </div>
               </sc-for>
@@ -286,6 +307,51 @@
               </sc-if>
             </div>
           </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- SYMPTOMS -->
+      <sc-if value="{{ showSymptoms }}" hint-placeholder-val="{{ false }}">
+        <div style="display:flex;flex-direction:column;gap:24px;">
+          <button onClick="{{ goHome }}" style="border:none;background:none;font-family:'Newsreader',serif;font-size:15px;font-weight:700;letter-spacing:0.14em;color:oklch(47% 0.125 245);text-transform:uppercase;cursor:pointer;padding:0;align-self:flex-start;">HRT Daily</button>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <div style="font-family:'Newsreader',serif;font-size:26px;font-weight:700;color:oklch(26% 0.05 250);">Symptoms</div>
+            <div style="font-size:16px;color:oklch(48% 0.038 246);">A quick daily check-in — notice how hot flushes, sleep and mood change over time.</div>
+          </div>
+          <div style="background:#FFFFFF;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:16px;box-shadow:0 2px 10px rgba(30,58,84,0.05);">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="font-size:14px;font-weight:700;color:oklch(48% 0.038 246);">Check in</div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                <sc-for list="{{ symFreqOpts }}" as="o" hint-placeholder-count="3">
+                  <button onClick="{{ o.onTap }}" style="border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.fg }};font-weight:700;font-size:14px;padding:10px 16px;border-radius:99px;cursor:pointer;">{{ o.label }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">{{ symHeading }}</div>
+            <sc-for list="{{ symFields }}" as="f" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="font-size:14px;font-weight:700;color:oklch(48% 0.038 246);">{{ f.label }}</div>
+                <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                  <sc-for list="{{ f.options }}" as="o" hint-placeholder-count="4">
+                    <button onClick="{{ o.onTap }}" style="border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.fg }};font-weight:700;font-size:14px;padding:10px 15px;border-radius:99px;cursor:pointer;">{{ o.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+            <div style="font-size:13px;color:oklch(52% 0.035 246);">Saved automatically as you tap — one check-in per {{ symPeriodWord }}.</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);padding-left:4px;">Recent check-ins</div>
+            <sc-for list="{{ symHistory }}" as="h" hint-placeholder-count="2">
+              <div style="background:oklch(98.2% 0.008 245);border:1.5px solid oklch(90% 0.022 245);border-radius:14px;padding:12px 15px;display:flex;flex-direction:column;gap:3px;">
+                <div style="font-size:13px;font-weight:700;color:oklch(52% 0.035 246);">{{ h.date }}</div>
+                <div style="font-size:14px;color:oklch(33% 0.045 248);line-height:1.5;">{{ h.summary }}</div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noSymHistory }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:14px;color:oklch(52% 0.035 246);padding:4px;">No check-ins yet — tap a few above and they'll appear here.</div>
+            </sc-if>
+          </div>
         </div>
       </sc-if>
 
@@ -385,6 +451,44 @@
       </div>
     </sc-if>
 
+    <!-- DAY ACTION MENU -->
+    <sc-if value="{{ dayMenuOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeDayMenu }}" style="position:fixed;inset:0;background:rgba(22,40,58,0.35);display:flex;align-items:flex-end;justify-content:center;z-index:50;">
+        <div onClick="{{ stopClick }}" style="width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:oklch(98.6% 0.007 245);border-radius:24px 24px 0 0;padding:26px 22px 34px 22px;display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="flex:1;font-family:'Newsreader',serif;font-size:22px;font-weight:700;color:oklch(26% 0.05 250);">{{ dayMenuLabel }}</div>
+            <button onClick="{{ closeDayMenu }}" style="border:1.5px solid oklch(90% 0.022 245);background:oklch(98.2% 0.008 245);color:oklch(47% 0.125 245);font-weight:700;font-size:15px;cursor:pointer;padding:8px 16px;border-radius:99px;">Close</button>
+          </div>
+          <sc-if value="{{ dayNoMeds }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:15px;color:oklch(48% 0.038 246);line-height:1.5;">Add your first treatment, then come back to this day to log or plan a dose.</div>
+          </sc-if>
+          <sc-if value="{{ dayHasMeds }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:9px;">
+              <div style="font-weight:700;font-size:15px;color:oklch(33% 0.045 248);">Log a dose on this day</div>
+              <sc-for list="{{ dayLogItems }}" as="m" hint-placeholder-count="2">
+                <button onClick="{{ m.onTap }}" style="border:1.5px solid oklch(90% 0.022 245);background:#FFF;border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:11px;cursor:pointer;text-align:left;width:100%;" style-hover="background:oklch(98.2% 0.008 245);">
+                  <div style="width:12px;height:12px;border-radius:99px;background:{{ m.deep }};"></div>
+                  <div style="flex:1;font-size:15px;font-weight:600;color:oklch(33% 0.045 248);">{{ m.name }}</div>
+                  <div style="font-size:13px;font-weight:700;color:oklch(47% 0.125 245);">Log ✓</div>
+                </button>
+              </sc-for>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:9px;">
+              <div style="font-weight:700;font-size:15px;color:oklch(33% 0.045 248);">Plan a dose on this day</div>
+              <sc-for list="{{ dayPlanItems }}" as="m" hint-placeholder-count="2">
+                <button onClick="{{ m.onTap }}" style="border:1.5px solid {{ m.border }};background:{{ m.bg }};border-radius:14px;padding:13px 15px;display:flex;align-items:center;gap:11px;cursor:pointer;text-align:left;width:100%;">
+                  <div style="width:12px;height:12px;border-radius:99px;background:{{ m.deep }};"></div>
+                  <div style="flex:1;font-size:15px;font-weight:600;color:oklch(33% 0.045 248);">{{ m.name }}</div>
+                  <div style="font-size:17px;font-weight:700;color:{{ m.deep }};">{{ m.mark }}</div>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <button onClick="{{ dayAddTreatment }}" style="border:none;background:oklch(47% 0.125 245);color:#FFF;font-weight:700;font-size:16px;padding:14px;border-radius:14px;cursor:pointer;">+ Add a treatment</button>
+        </div>
+      </div>
+    </sc-if>
+
     <!-- BOTTOM NAV -->
     <div style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:rgba(246,249,252,0.96);border-top:1.5px solid oklch(90% 0.022 245);display:flex;flex-direction:row;padding-top:10px;padding-bottom:14px;padding-left:8px;padding-right:8px;z-index:40;">
       <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="5">
@@ -399,7 +503,7 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: &quot;440px&quot;, &quot;height&quot;: &quot;900px&quot;}, &quot;reviewUrl&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;https://payhip.com/YOUR-PRODUCT&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Reviews&quot;}}">
 class Component extends DCLogic {
-  state = { view: 'today', data: { meds: [], logs: [], symptoms: {}, journal: [], care: {} }, showAdd: false, form: { name: '', method: 'patch', interval: 3.5, colorIdx: 0 }, editingId: null, formError: false, journalDraft: '', milestone: false, loaded: false, calOffset: 0, plannerId: null, plannerOffset: 0 };
+  state = { view: 'today', data: { meds: [], logs: [], symptoms: {}, journal: [], care: {} }, showAdd: false, form: { name: '', method: 'patch', interval: 3.5, colorIdx: 0 }, editingId: null, formError: false, journalDraft: '', milestone: false, loaded: false, calOffset: 0, plannerId: null, plannerOffset: 0, dayMenu: null };
 
   COLORS = [
     { name: 'Sky',        tint: 'oklch(93.5% 0.03 245)', deep: 'oklch(52% 0.125 245)' },
@@ -422,6 +526,12 @@ class Component extends DCLogic {
     { name: 'Testosterone cream', method: 'gel', interval: 1, freq: 'daily' }
   ];
   FREQS = [ { label: 'Daily', v: 1 }, { label: 'Twice weekly', v: 3.5 }, { label: 'Weekly', v: 7 }, { label: 'Every 2 weeks', v: 14 }, { label: 'Every 12 weeks', v: 84 } ];
+  SYMPTOMS = [
+    { key: 'flushes', label: 'Hot flushes', opts: ['None', 'A few', 'Several', 'Many'] },
+    { key: 'sleep',   label: 'Sleep',       opts: ['Poor', 'Fair', 'Good', 'Great'] },
+    { key: 'mood',    label: 'Mood',        opts: ['Low', 'Okay', 'Good', 'Bright'] },
+    { key: 'energy',  label: 'Energy',      opts: ['Low', 'Okay', 'Good', 'High'] }
+  ];
   QUOTES = [
     'Be gentle with yourself — your body is doing important work.',
     'Small steps, taken kindly, still carry you forward.',
@@ -444,13 +554,18 @@ class Component extends DCLogic {
       [1, 4, 8, 11, 15, 18, 22, 25].forEach(a => logs.push({ id: id++, medId: 1, ts: at(a, 8) }));
       for (let a = 1; a <= 26; a++) logs.push({ id: id++, medId: 2, ts: at(a, 21) });
       [0, 1, 2, 3, 5, 6, 7, 9, 10, 12, 13, 14].forEach(a => logs.push({ id: id++, medId: 3, ts: at(a, 7) }));
+      const symDemo = {
+        [fut(0)]: { flushes: 1, sleep: 2, mood: 2, energy: 2 },
+        [fut(-1)]: { flushes: 2, sleep: 1, mood: 1, energy: 1 },
+        [fut(-3)]: { flushes: 0, sleep: 3, mood: 3, energy: 3 }
+      };
       const data = {
         meds: [
           { id: 1, name: 'Estradiol patch', method: 'patch', interval: 3.5, colorIdx: 0, planned: [fut(2), fut(6), fut(9), fut(13)] },
           { id: 2, name: 'Progesterone capsule', method: 'pill', interval: 1, colorIdx: 1, planned: [] },
           { id: 3, name: 'Testosterone cream', method: 'gel', interval: 1, colorIdx: 7, planned: [] }
         ],
-        logs, symptoms: {}, care: {},
+        logs, symptoms: symDemo, care: {},
         journal: [
           { ts: at(0, 9), text: 'Slept through the night for the first time in weeks. Walked 40 minutes and felt steady all morning.', milestone: true },
           { ts: at(2, 20), text: 'Hot flushes eased to two today. Yoga in the evening, early night.', milestone: false },
@@ -563,10 +678,10 @@ class Component extends DCLogic {
     });
     upcoming.sort((a, b) => a.ts - b.ts);
     const calWeeks = this.monthGrid(cal).map(row => ({ days: row.map(d => {
-      if (d === null) return { num: '', bg: 'transparent', fg: 'oklch(52% 0.035 246)', bars: [] };
+      if (d === null) return { num: '', bg: 'transparent', fg: 'oklch(52% 0.035 246)', bars: [], cursor: 'default', onTap: () => {} };
       const k = this.dayKey(new Date(cal.getFullYear(), cal.getMonth(), d));
       const isToday = k === todayKey;
-      return { num: String(d), bg: isToday ? 'oklch(93.5% 0.03 240)' : 'transparent', fg: isToday ? 'oklch(47% 0.125 245)' : 'oklch(33% 0.045 248)', bars: (barsByDay[k] || []).slice(0, 3) };
+      return { num: String(d), bg: isToday ? 'oklch(93.5% 0.03 240)' : 'transparent', fg: isToday ? 'oklch(47% 0.125 245)' : 'oklch(33% 0.045 248)', bars: (barsByDay[k] || []).slice(0, 3), cursor: 'pointer', onTap: () => this.setState({ dayMenu: k }) };
     }) }));
     const legendItems = data.meds.map(med => ({ name: med.name, deep: this.colorOf(med).deep }));
 
@@ -602,6 +717,61 @@ class Component extends DCLogic {
       };
     }
 
+    const isPro = (() => { try { return localStorage.getItem('hrtd_pro') === '1'; } catch (e) { return false; } })();
+    const dmKey = this.state.dayMenu;
+    let dayMenuVals = { dayMenuOpen: false };
+    if (dmKey) {
+      const dmDate = new Date(dmKey + 'T12:00');
+      dayMenuVals = {
+        dayMenuOpen: true,
+        dayMenuLabel: dmDate.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }),
+        closeDayMenu: () => this.setState({ dayMenu: null }),
+        dayHasMeds: data.meds.length > 0, dayNoMeds: this.state.loaded && data.meds.length === 0,
+        dayLogItems: data.meds.map(med => { const C = this.colorOf(med); return {
+          name: med.name, deep: C.deep,
+          onTap: () => { this.save(Object.assign({}, data, { logs: [...data.logs, { id: Date.now(), medId: med.id, ts: dmDate.getTime() }] })); this.setState({ dayMenu: null }); }
+        }; }),
+        dayPlanItems: data.meds.map(med => { const C = this.colorOf(med); const planned = med.planned || []; const on = planned.includes(dmKey); return {
+          name: med.name, deep: C.deep, mark: on ? '✓' : '+',
+          bg: on ? C.tint : '#FFF', border: on ? C.deep : 'oklch(90% 0.022 245)',
+          onTap: () => { const next = on ? planned.filter(x => x !== dmKey) : [...planned, dmKey].sort(); this.save(Object.assign({}, data, { meds: data.meds.map(m => m.id === med.id ? Object.assign({}, m, { planned: next }) : m) })); }
+        }; }),
+        dayAddTreatment: () => this.setState({ dayMenu: null, showAdd: true, editingId: null, formError: false, form: { name: '', method: 'patch', interval: 3.5, colorIdx: this.nextColorIdx(data.meds) } })
+      };
+    }
+    const symFreq = (data.care && data.care.symptomFreq) || 'daily';
+    const _sNow = new Date();
+    const _sMonday = this.dayKey(new Date(_sNow.getFullYear(), _sNow.getMonth(), _sNow.getDate() - ((_sNow.getDay() + 6) % 7)));
+    const symPeriodKey = symFreq === 'weekly' ? ('W:' + _sMonday) : symFreq === 'monthly' ? ('M:' + _sNow.getFullYear() + '-' + String(_sNow.getMonth() + 1).padStart(2, '0')) : todayKey;
+    const symKeyTs = k => k.indexOf('W:') === 0 ? new Date(k.slice(2) + 'T12:00').getTime() : k.indexOf('M:') === 0 ? new Date(k.slice(2) + '-01T12:00').getTime() : new Date(k + 'T12:00').getTime();
+    const symKeyLabel = k => {
+      if (k.indexOf('W:') === 0) return 'Week of ' + new Date(k.slice(2) + 'T12:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+      if (k.indexOf('M:') === 0) return new Date(k.slice(2) + '-01T12:00').toLocaleDateString([], { month: 'long', year: 'numeric' });
+      return new Date(k + 'T12:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+    };
+    const symToday = (data.symptoms && data.symptoms[symPeriodKey]) || {};
+    const symFields = this.SYMPTOMS.map(f => ({
+      label: f.label,
+      options: f.opts.map((o, i) => ({
+        label: o,
+        bg: symToday[f.key] === i ? 'oklch(47% 0.125 245)' : '#FFF',
+        border: symToday[f.key] === i ? 'oklch(47% 0.125 245)' : 'oklch(90% 0.022 245)',
+        fg: symToday[f.key] === i ? '#FFF' : 'oklch(48% 0.038 246)',
+        onTap: () => { const cur = Object.assign({}, (data.symptoms || {})[symPeriodKey] || {}, { [f.key]: i }); this.save(Object.assign({}, data, { symptoms: Object.assign({}, data.symptoms, { [symPeriodKey]: cur }) })); }
+      }))
+    }));
+    const symHistory = Object.keys(data.symptoms || {}).sort((a, b) => symKeyTs(b) - symKeyTs(a)).slice(0, 14).map(k => {
+      const e = data.symptoms[k] || {};
+      const summary = this.SYMPTOMS.filter(f => e[f.key] !== undefined).map(f => f.label + ': ' + f.opts[e[f.key]]).join('  ·  ');
+      return { date: symKeyLabel(k), summary };
+    }).filter(h => h.summary);
+    const noSymHistory = symHistory.length === 0;
+    const symPeriodWord = symFreq === 'weekly' ? 'week' : symFreq === 'monthly' ? 'month' : 'day';
+    const symHeading = symFreq === 'weekly' ? 'How has this week been?' : symFreq === 'monthly' ? 'How has this month been?' : 'How are you today?';
+    const symFreqOpts = [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']].map(fo => ({
+      label: fo[1], bg: symFreq === fo[0] ? 'oklch(47% 0.125 245)' : '#FFF', border: symFreq === fo[0] ? 'oklch(47% 0.125 245)' : 'oklch(90% 0.022 245)', fg: symFreq === fo[0] ? '#FFF' : 'oklch(48% 0.038 246)',
+      onTap: () => this.save(Object.assign({}, data, { care: Object.assign({}, data.care, { symptomFreq: fo[0] }) }))
+    }));
     const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
 
     const journalItems = [...data.journal].sort((a, b) => b.ts - a.ts).map(j => ({
@@ -617,7 +787,7 @@ class Component extends DCLogic {
         onDelete: () => { if (confirm('Delete this dose entry?')) this.save(Object.assign({}, data, { logs: data.logs.filter(x => x.id !== l.id) })); } };
     });
 
-    const tabs = [ ['today', 'Today'], ['calendar', 'Calendar'], ['journal', 'Journal'], ['more', 'More'] ];
+    const tabs = [ ['today', 'Today'], ['calendar', 'Calendar'], ['journal', 'Journal'], ['symptoms', 'Symptoms'], ['more', 'More'] ];
     const navItems = tabs.map(([id, label]) => ({
       label, color: view === id ? 'oklch(47% 0.125 245)' : 'oklch(52% 0.035 246)', dot: view === id ? 'oklch(47% 0.125 245)' : 'transparent',
       onTap: () => this.setState({ view: id, prevView: view })
@@ -632,10 +802,12 @@ class Component extends DCLogic {
     return Object.assign({
       todayLabel, navItems,
       goHome: () => this.setState({ view: 'today' }),
-      showToday: view === 'today', showCalendar: view === 'calendar', showJournal: view === 'journal', showMore: view === 'more',
+      showToday: view === 'today', showCalendar: view === 'calendar', showJournal: view === 'journal', showSymptoms: view === 'symptoms', showMore: view === 'more',
+      symFields, symHistory, noSymHistory, symTodayLabel: todayLabel, symHeading, symPeriodWord, symFreqOpts,
       hasMeds: data.meds.length > 0, noMeds: this.state.loaded && data.meds.length === 0,
       medCards, journalItems, historyItems, legendItems,
       calTitle, calWeeks,
+      isPro, showUnlock: !isPro, openUnlock: () => { try { if (window.hrtdUnlock) window.hrtdUnlock(); } catch (e) {} },
       calWeekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(w => ({ label: w })),
       calPrev: () => this.setState({ calOffset: this.state.calOffset - 1 }),
       calNext: () => this.setState({ calOffset: this.state.calOffset + 1 }),
@@ -719,7 +891,7 @@ class Component extends DCLogic {
         this.save(Object.assign({}, data, { meds }));
         this.setState({ showAdd: false, editingId: null, view: 'today' });
       }
-    }, plannerVals);
+    }, plannerVals, dayMenuVals);
   }
 }
 </script>
