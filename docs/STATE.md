@@ -77,7 +77,7 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 | Area | File(s) | Status | Notes |
 |---|---|---|---|
 | Landing page | `index.html` | ✅ | header (logo + Download app + Open the app), headline, app screenshot, FAQ, JSON-LD |
-| The app | `app.html` + `support.js` | ✅ | Today / Calendar / Planner / Journal; exported from Claude Design |
+| The app | `app.html` + `support.js` | ✅ | Today / Calendar / Journal / Symptoms / More; ✦ Unlock in header + More; calendar tap → log/plan/add; Symptoms check-in (daily/weekly/monthly) uses `symptoms` + `care.symptomFreq`; exported from Claude Design |
 | Paywall gate | `paywall.js` | ✅ | `FREE_LIMIT=1`, SHA-256 unlock, floating unlock button, modal |
 | Offline / cache | `sw.js` | ✅ | network-first HTML/JS, cache-first images, cache `hrtdaily-v14` |
 | Data store | `localStorage['hrt-daily-v1']` | ✅ | one JSON blob on the device |

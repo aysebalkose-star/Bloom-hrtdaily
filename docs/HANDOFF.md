@@ -48,12 +48,26 @@ Everything below is a quick summary; `docs/STATE.md` is authoritative if they ev
 
 ## 4 · State at handoff (2026-12-24)
 
-- **Live & stable:** landing, app, paywall gate ($39 one-time via Payhip), blog (~46 articles),
-  SEO/AEO/GEO (robots, llms.txt, sitemap).
-- **Most recent change:** landing hero slimmed to header + headline + app screenshot (paragraphs and
-  CTA buttons removed); added the stack & integrations map (`docs/STATE.md` §2 + diagram).
+**Everything below is merged to `main` and live on hrtdaily.com.**
+
+- **Live & stable:** landing page, the app (`app.html`), paywall gate ($39 one-time via Payhip),
+  blog (~43 articles), SEO/AEO/GEO (robots, llms.txt, sitemap).
+- **Landing page:** hero is header + headline + app screenshot (the descriptive paragraph and CTA
+  buttons were removed); added the stack & integrations map (`docs/STATE.md` §2 + diagram).
+- **App — recently added (all merged):**
+  - Today header has a compact **✦ Unlock** button beside **★ Review** (opens the paywall); the old
+    floating unlock pill is gone.
+  - **More** tab has **Read the blog** (→ `blog.html`) and a full **Unlock more treatments** row.
+  - **Calendar** — tap any date → a menu to **Log a dose / Plan a dose / Add a treatment**.
+  - New **Symptoms** tab (between Journal and More): a check-in for hot flushes, sleep, mood and
+    energy with a **Daily / Weekly / Monthly** frequency selector. It uses the data model's
+    previously-dormant `symptoms` (the entries) and `care.symptomFreq` (the chosen cadence).
 - **Top of the backlog (not started):** L2 security headers (CSP/HSTS/SRI), LC-4 CI smoke test.
   Full list in `docs/STATE.md` §6.
+
+> Note: the app is a **Claude Design export** — `app.html`'s logic lives in the `data-dc-script`
+> model block (readable JS). Edits here were made by hand and verified in a headless browser; for
+> bigger UI work you can also edit in Claude Design and re-export `app.html` + `support.js`.
 
 ---
 
