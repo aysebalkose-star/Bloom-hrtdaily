@@ -11,6 +11,10 @@ live at hrtdaily.com). There is no backend and no account; user data stays in th
 2. **[`docs/PROCESS-MODEL.md`](docs/PROCESS-MODEL.md)** — the architecture as a process-flow
    diagram, control loops and security layers (a *target design*, not all built).
 
+For the tool/service picture — what the app uses, what it would benefit from — see `docs/STATE.md`
+§2 (Stack & integrations) and its diagram. **Moving to a new Claude project/chat?** Start from
+[`docs/HANDOFF.md`](docs/HANDOFF.md).
+
 ## Ground rules
 - The diagrams describe a **design**. Do **not** assume a control or security layer is live —
   check its flag in `docs/STATE.md` first. If you build one, flip its flag in the same PR.
