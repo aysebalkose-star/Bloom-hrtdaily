@@ -45,10 +45,11 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 |---|---|---|
 | Vercel | Hosting + CI/CD (auto-deploy `main`, PR previews) | `vercel.json`, `.vercelignore` |
 | GitHub | Source control + draft-PR review flow | the repo itself |
+| Tally | "Get notified" sign-up form | linked from `notify.html` (opened from the app's More tab) |
 | Payhip | Checkout / payments ($39 one-time) | buy buttons in `index.html`, `paywall.js` |
 | balkose.com (`aysebalkose-star/balkose`) | Canonical content cross-posts | `/blog/hrt-daily/` on that repo |
 | Browser `localStorage` | The only datastore (no backend) | `app.html` + `support.js` |
-| Service worker | Offline / PWA cache | `sw.js` (cache `hrtdaily-v15`) |
+| Service worker | Offline / PWA cache | `sw.js` (cache `hrtdaily-v16`) |
 
 **Partly wired in ◐:**
 
@@ -84,7 +85,7 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 | Landing page | `index.html` | ✅ | header (logo + Download app + Open the app), headline, app screenshot, FAQ, JSON-LD |
 | The app | `app.html` + `support.js` | ✅ | Today / Calendar / Journal / Symptoms / More; ✦ Unlock in header + More; calendar tap → log/plan/add; Symptoms check-in (daily/weekly/monthly) uses `symptoms` + `care.symptomFreq`; exported from Claude Design |
 | Paywall gate | `paywall.js` | ✅ | `FREE_LIMIT=1`, SHA-256 unlock, floating unlock button, modal |
-| Offline / cache | `sw.js` | ✅ | network-first HTML/JS, cache-first images, cache `hrtdaily-v15` |
+| Offline / cache | `sw.js` | ✅ | network-first HTML/JS, cache-first images, cache `hrtdaily-v16` |
 | Data store | `localStorage['hrt-daily-v1']` | ✅ | one JSON blob on the device |
 | Blog | `blog.html` + ~46 `*.html` articles | ✅ | Article + FAQ + Breadcrumb JSON-LD |
 | SEO / AEO / GEO | `robots.txt`, `llms.txt`, `sitemap.xml` | ✅ | AI crawlers allowed; all pages indexed |

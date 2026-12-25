@@ -173,6 +173,14 @@
             </div>
             <div style="font-size:16px;color:oklch(47% 0.125 245);font-weight:700;">→</div>
           </a>
+          <a href="./notify.html" target="_blank" style="text-decoration:none;border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;" style-hover="background:oklch(98.2% 0.008 245);">
+            <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 240);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:oklch(47% 0.125 245);">✉</div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
+              <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Get notified</div>
+              <div style="font-size:13px;color:oklch(48% 0.038 246);">Hear by email when there's something new</div>
+            </div>
+            <div style="font-size:16px;color:oklch(47% 0.125 245);font-weight:700;">→</div>
+          </a>
           <sc-if value="{{ showUnlock }}" hint-placeholder-val="{{ false }}">
             <button onClick="{{ openUnlock }}" style="border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;width:100%;" style-hover="background:oklch(98.2% 0.008 245);">
               <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 245);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:oklch(47% 0.125 245);">✦</div>
@@ -501,7 +509,7 @@
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: &quot;440px&quot;, &quot;height&quot;: &quot;900px&quot;}, &quot;reviewUrl&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;https://payhip.com/YOUR-PRODUCT&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Reviews&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: &quot;440px&quot;, &quot;height&quot;: &quot;900px&quot;}, &quot;reviewUrl&quot;: {&quot;editor&quot;: &quot;text&quot;, &quot;default&quot;: &quot;https://payhip.com/b/1Rwq8&quot;, &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Reviews&quot;}}">
 class Component extends DCLogic {
   state = { view: 'today', data: { meds: [], logs: [], symptoms: {}, journal: [], care: {} }, showAdd: false, form: { name: '', method: 'patch', interval: 3.5, colorIdx: 0 }, editingId: null, formError: false, journalDraft: '', milestone: false, loaded: false, calOffset: 0, plannerId: null, plannerOffset: 0, dayMenu: null };
 
@@ -848,7 +856,7 @@ class Component extends DCLogic {
           { n: '3', text: 'Click Add — it appears in your Dock like a real app.' } ] }
       ],
       showReviewAsk: !this.demo && view === 'today' && data.logs.length >= 8 && !localStorage.getItem('hrtdaily.reviewed') && Date.now() - Number(localStorage.getItem('hrtdaily.reviewSnooze') || 0) > 14 * 86400000,
-      reviewUrl: this.props.reviewUrl ?? 'https://payhip.com/YOUR-PRODUCT',
+      reviewUrl: this.props.reviewUrl ?? 'https://payhip.com/b/1Rwq8',
       reviewDone: () => { localStorage.setItem('hrtdaily.reviewed', '1'); this.forceUpdate(); },
       reviewLater: () => { localStorage.setItem('hrtdaily.reviewSnooze', String(Date.now())); this.forceUpdate(); },
       journalDraft: this.state.journalDraft,
