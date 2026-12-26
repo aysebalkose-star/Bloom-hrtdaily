@@ -9,7 +9,7 @@ file first, then [`PROCESS-MODEL.md`](./PROCESS-MODEL.md) for the architecture d
 > real today and some is a recommendation. This page is what separates the two. When you change
 > what's built, update the status flags here in the same PR.
 
-_Last verified against the code: 2026-12-24._
+_Last verified against the code: 2026-12-26._
 
 ---
 
@@ -49,13 +49,7 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 | Payhip | Checkout / payments ($39 one-time) | buy buttons in `index.html`, `paywall.js` |
 | balkose.com (`aysebalkose-star/balkose`) | Canonical content cross-posts | `/blog/hrt-daily/` on that repo |
 | Browser `localStorage` | The only datastore (no backend) | `app.html` + `support.js` |
-| Service worker | Offline / PWA cache | `sw.js` (cache `hrtdaily-v16`) |
-
-**Partly wired in ◐:**
-
-| Service | Role | State |
-|---|---|---|
-| Vercel Web Analytics | Visit counts on the website and articles, never in `app.html` | code in `analytics.js`; **counts nothing until the owner clicks Enable** in Vercel → project → Analytics, then redeploys |
+| Service worker | Offline / PWA cache | `sw.js` (cache `hrtdaily-v17`) |
 
 **Target ○** — planned, not live:
 
@@ -70,6 +64,7 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 | GitHub Actions CI | Gate smoke test + HTML/JSON-LD/sitemap validators | §6 item 2 (LC-4) |
 | Dependabot | Dependency CVE alerts | §6 item 5 (L5) |
 | Buffer | Schedule blog → social (Pinterest/Reddit drafts already in `marketing/`) | content ops |
+| Vercel Web Analytics | Visit counts, if the owner changes their mind | §6 item 7 (LC-6), on hold |
 | Google Search Console | Index coverage + search analytics | SEO ops |
 | Canva / Adobe Express | Cover art, pins, store/listing assets | marketing assets |
 
@@ -85,9 +80,9 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 | Landing page | `index.html` | ✅ | header (logo + Download app + Open the app), headline, app screenshot, FAQ, JSON-LD |
 | The app | `app.html` + `support.js` | ✅ | Today / Calendar / Journal / Symptoms / More; ✦ Unlock in header + More; calendar tap → log/plan/add; Symptoms check-in (daily/weekly/monthly) uses `symptoms` + `care.symptomFreq`; exported from Claude Design |
 | Paywall gate | `paywall.js` | ✅ | `FREE_LIMIT=1`, SHA-256 unlock, floating unlock button, modal |
-| Offline / cache | `sw.js` | ✅ | network-first HTML/JS, cache-first images, cache `hrtdaily-v16` |
+| Offline / cache | `sw.js` | ✅ | network-first HTML/JS, cache-first images, cache `hrtdaily-v17` |
 | Data store | `localStorage['hrt-daily-v1']` | ✅ | one JSON blob on the device |
-| Blog | `blog.html` + ~46 `*.html` articles | ✅ | Article + FAQ + Breadcrumb JSON-LD |
+| Blog | `blog.html` + 57 `*.html` articles | ✅ | Article + FAQ + Breadcrumb JSON-LD; FAQ data must match the visible page. Mental-health pages carry crisis lines, and the dark-thoughts page has no sales box on purpose |
 | SEO / AEO / GEO | `robots.txt`, `llms.txt`, `sitemap.xml` | ✅ | AI crawlers allowed; all pages indexed |
 | Security headers | `vercel.json` | ◐ | has `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`. **Missing: CSP, HSTS, SRI** |
 | Google Play (TWA) | `.well-known/assetlinks.json`, `PLAY.md` | ○ | placeholder fingerprint; Android app not published |
@@ -107,7 +102,7 @@ Full design in [`PROCESS-MODEL.md` §2](./PROCESS-MODEL.md#2--control--quality-s
 | LC-3 | Release freshness | ✅ | service worker network-first + versioned cache |
 | LC-4 | Change control | ◐ | PRs + Vercel previews are used; **no automated tests / CI** |
 | LC-5 | Content QA (JSON-LD, price, sitemap) | ○ | done **manually/ad-hoc** so far; not automated in the repo |
-| LC-6 | Outcome KPIs / analytics | ◐ | `analytics.js` counts page visits on the website and articles only (not `app.html`), once enabled in Vercel. The Hobby plan has no custom events, so app opens and buy clicks are **not** counted; sales come from Payhip |
+| LC-6 | Outcome KPIs / analytics | ○ | not built. A visit counter was added and then removed on 2026-12-26 (owner decision: no analytics for now). Sales come from Payhip; search visits from Search Console |
 
 ---
 
@@ -144,7 +139,7 @@ Ordered by value-for-effort. Each is a small, self-contained PR.
    doubles as disaster recovery and a GDPR/portability answer. _App change._
 5. **○→✅ L5 Dependabot.** Add `.github/dependabot.yml`. _Trivial._
 6. **○ L3 optional passcode / WebAuthn.** Only if the shared-device risk matters to you. _Larger._
-7. **◐ LC-6 analytics.** Code is in; enable Web Analytics in Vercel, confirm visits arrive, then flip LC-6 to ✅. Four-week marketing plan: `marketing/FOUR-WEEK-PLAN.md`.
+7. **○ LC-6 analytics.** On hold by owner decision (2026-12-26). Four-week marketing plan: `marketing/FOUR-WEEK-PLAN.md`.
 8. **○ Google Play.** Build the TWA (`PLAY.md`), replace the real fingerprint in `assetlinks.json`, publish. _Larger._
 
 ---

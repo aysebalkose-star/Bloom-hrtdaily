@@ -51,7 +51,7 @@
     <rect class="card shelf" x="756" y="120" width="250" height="52" rx="12"/>
     <text class="ct" x="770" y="142">Buffer</text><text class="cs" x="770" y="159">Schedule blog &#8594; social</text>
     <rect class="card shelf" x="756" y="182" width="250" height="52" rx="12"/>
-    <text class="ct" x="770" y="204">Vercel Web Analytics</text><text class="cs" x="770" y="221">Code in; enable in Vercel</text>
+    <text class="ct" x="770" y="204">Vercel Web Analytics</text><text class="cs" x="770" y="221">On hold, not in use</text>
     <rect class="card shelf" x="756" y="244" width="250" height="52" rx="12"/>
     <text class="ct" x="770" y="266">GitHub Actions CI</text><text class="cs" x="770" y="283">Gate smoke test &#8594; LC-4</text>
     <rect class="card shelf" x="756" y="306" width="250" height="52" rx="12"/>

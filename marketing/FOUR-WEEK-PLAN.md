@@ -2,13 +2,13 @@
 
 Starts Monday 4 January 2027. If you start later, shift every date by the same amount. About 20 to 30 minutes a day.
 
-Nothing here is posted automatically. **Before week 1:** enable Web Analytics in Vercel, so visits are counted from day one.
+Nothing here is posted automatically.
 
 Pin images are in `pinterest/`. Paste each title, description and link as written.
 
 ## Week 1: Set up and start pinning (4 Jan to 10 Jan)
 
-- [ ] Mon: confirm Search Console has `hrtdaily.com` and the sitemap `https://hrtdaily.com/sitemap.xml`. Write down visits and Payhip sales so far.
+- [ ] Mon: confirm Search Console has `hrtdaily.com` and the sitemap `https://hrtdaily.com/sitemap.xml`. Write down Search Console clicks and Payhip sales so far.
 - [ ] Tue: list on SaaSHub. Copy is in `seo/APP-LISTINGS.md`.
 - [ ] Thu: list on AlternativeTo.
 - [ ] Any two days: leave a helpful comment in r/Menopause or r/Perimenopause, with no link. Read each group's rules first.
@@ -101,7 +101,7 @@ Pin images are in `pinterest/`. Paste each title, description and link as writte
 - [ ] Tue: list on Indie Hackers.
 - [ ] Wed: Reddit Post 2 in r/Menopause, if its rules allow it.
 - [ ] Thu: publish the article chosen last week.
-- [ ] Fri: review visits by page and by referring site, plus Payhip sales. Keep the two best channels and drop the rest.
+- [ ] Fri: review Search Console clicks by page, plus Payhip sales. Keep the two best channels and drop the rest.
 
 ### Pins
 
@@ -128,11 +128,11 @@ Pin images are in `pinterest/`. Paste each title, description and link as writte
 
 ## What to write down each Friday
 
-| Week | Site visits | Top article | Top referring site | Payhip sales |
+| Week | Google clicks (Search Console) | Top article | Top search phrase | Payhip sales |
 |---|---|---|---|---|
 | 1 | | | | |
 | 2 | | | | |
 | 3 | | | | |
 | 4 | | | | |
 
-App opens are not counted: the tracker sends nothing, by design.
+Visits and app opens are not counted on the site, by choice.

@@ -2,12 +2,12 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://hrtdaily.com/</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>1.0</priority></url>
   <url><loc>https://hrtdaily.com/blog.html</loc><lastmod>2026-09-23</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://hrtdaily.com/guide.html</loc><lastmod>2026-08-21</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hrtdaily.com/perimenopause-symptoms.html</loc><lastmod>2026-08-21</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/guide.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/perimenopause-symptoms.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/hrt-and-sleep.html</loc><lastmod>2026-09-23</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/which-hrt-patch-did-i-put-on.html</loc><lastmod>2026-09-23</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://hrtdaily.com/calming-your-mind-menopause.html</loc><lastmod>2026-10-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hrtdaily.com/life-after-menopause.html</loc><lastmod>2026-10-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/life-after-menopause.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/why-track-hormones-and-emotions.html</loc><lastmod>2026-10-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/menopause-journaling.html</loc><lastmod>2026-10-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/self-love-menopause.html</loc><lastmod>2026-10-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -15,7 +15,7 @@
   <url><loc>https://hrtdaily.com/hrt-patch-change-reminder.html</loc><lastmod>2026-10-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/estradiol-patch-guide.html</loc><lastmod>2026-10-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/is-my-hrt-working.html</loc><lastmod>2026-10-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hrtdaily.com/hot-flashes-tracker.html</loc><lastmod>2026-10-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/hot-flashes-tracker.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/how-to-keep-track-of-hrt-doses.html</loc><lastmod>2026-11-08</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/remember-progesterone-at-night.html</loc><lastmod>2026-11-09</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/twice-weekly-hrt-patch-schedule.html</loc><lastmod>2026-11-09</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -26,31 +26,41 @@
   <url><loc>https://hrtdaily.com/terms.html</loc><lastmod>2026-10-28</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://hrtdaily.com/privacy.html</loc><lastmod>2026-10-28</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://hrtdaily.com/refunds.html</loc><lastmod>2026-10-28</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://hrtdaily.com/forgot-to-take-old-hrt-patch-off.html</loc><lastmod>2026-11-18</lastmod></url>
+  <url><loc>https://hrtdaily.com/forgot-to-take-old-hrt-patch-off.html</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://hrtdaily.com/menopause-support-you-are-not-making-it-up.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/how-to-ask-for-help-in-menopause.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/menopause-support-circle.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/advocating-for-yourself-in-menopause.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hrtdaily.com/starting-hrt-first-six-weeks.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/starting-hrt-first-six-weeks.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/is-my-hrt-working-how-to-tell.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/finding-your-hrt-dose.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/a-year-on-hrt-writing-it-down.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/menopause-symptoms-nobody-warned-you-about.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hrtdaily.com/menopause-and-your-mind.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hrtdaily.com/perimenopause-can-start-earlier.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/menopause-and-your-mind.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/perimenopause-can-start-earlier.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/menopause-at-work.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/midlife-is-not-the-end.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hrtdaily.com/hrt-even-without-symptoms.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/hrt-even-without-symptoms.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/strong-not-smaller-midlife-health.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/reclaiming-your-energy-midlife.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hrtdaily.com/hormone-health-estrogen-progesterone-testosterone-explained.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hrtdaily.com/hormones-and-your-mood.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hrtdaily.com/supplements-in-menopause-what-helps.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/hormone-health-estrogen-progesterone-testosterone-explained.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/hormones-and-your-mood.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/supplements-in-menopause-what-helps.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/food-movement-hormones-small-habits.html</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/living-with-menopause-hard-days.html</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/menopause-and-relationships.html</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hrtdaily.com/pms-pmdd-and-perimenopause.html</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/pms-pmdd-and-perimenopause.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/is-it-perimenopause-or-something-else.html</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://hrtdaily.com/what-to-write-in-a-menopause-journal.html</loc><lastmod>2026-11-24</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://hrtdaily.com/menopause-rage-what-helps.html</loc><lastmod>2026-11-24</lastmod></url>
+  <url><loc>https://hrtdaily.com/menopause-rage-what-helps.html</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://hrtdaily.com/dark-thoughts-in-perimenopause.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/intrusive-thoughts-in-menopause.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/can-menopause-change-your-personality.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/lost-joy-in-menopause.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/sense-of-doom-and-panic-in-perimenopause.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/menopause-body-changes.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/menopause-belly.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/menopause-hair-thinning.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/menopause-itchy-skin.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hrtdaily.com/vaginal-dryness-and-low-libido-in-menopause.html</loc><lastmod>2026-12-26</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
 </urlset>
