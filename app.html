@@ -307,6 +307,7 @@
                     <div style="flex:1;"></div>
                     <button onClick="{{ j.onDelete }}" style="border:none;background:none;color:oklch(60% 0.03 246);font-size:14px;cursor:pointer;padding:2px 4px;" style-hover="color:oklch(47% 0.125 245);">✕</button>
                   </div>
+                  <sc-if value="{{ j.hasSym }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:oklch(42% 0.06 250);background:oklch(95.5% 0.018 245);border-radius:10px;padding:8px 11px;line-height:1.5;"><b>{{ j.symWhen }}</b> {{ j.symText }}</div></sc-if>
                   <div style="font-size:15px;color:oklch(33% 0.045 248);line-height:1.58;white-space:pre-wrap;">{{ j.text }}</div>
                 </div>
               </sc-for>
@@ -338,15 +339,63 @@
             <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">{{ symHeading }}</div>
             <sc-for list="{{ symFields }}" as="f" hint-placeholder-count="4">
               <div style="display:flex;flex-direction:column;gap:8px;">
-                <div style="font-size:14px;font-weight:700;color:oklch(48% 0.038 246);">{{ f.label }}</div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <div style="flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:700;color:oklch(48% 0.038 246);">{{ f.label }}</div>
+                  <div role="img" aria-label="{{ f.dotsLabel }}" style="display:flex;gap:5px;flex-shrink:0;">
+                    <sc-for list="{{ f.dots }}" as="d" hint-placeholder-count="7">
+                      <div style="width:11px;height:11px;box-sizing:border-box;border-radius:99px;background:{{ d.bg }};border:1.5px solid {{ d.border }};"></div>
+                    </sc-for>
+                  </div>
+                </div>
                 <div style="display:flex;gap:7px;flex-wrap:wrap;">
                   <sc-for list="{{ f.options }}" as="o" hint-placeholder-count="4">
-                    <button onClick="{{ o.onTap }}" style="border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.fg }};font-weight:700;font-size:14px;padding:10px 15px;border-radius:99px;cursor:pointer;">{{ o.label }}</button>
+                    <button onClick="{{ o.onTap }}" style="border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.fg }};font-weight:700;font-size:14px;padding:10px 11px;border-radius:99px;cursor:pointer;">{{ o.label }}</button>
                   </sc-for>
                 </div>
               </div>
             </sc-for>
-            <div style="font-size:13px;color:oklch(52% 0.035 246);">Saved automatically as you tap — one check-in per {{ symPeriodWord }}.</div>
+            <sc-if value="{{ noSymFields }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:14px;color:oklch(52% 0.035 246);">All symptoms are hidden. Tap "Show or hide" to bring some back.</div>
+            </sc-if>
+            <div style="font-size:13px;color:oklch(48% 0.038 246);line-height:1.5;">Saved as you tap. Tap an answer again to clear it. Dots show your last 7 {{ symPeriodWord }}s: darker means harder, empty means no answer.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;border-top:1.5px solid oklch(94% 0.015 245);padding-top:14px;">
+              <button onClick="{{ toggleSymAdd }}" aria-expanded="{{ symAddOpen }}" style="border:1.5px solid oklch(47% 0.125 245);background:oklch(93.5% 0.03 240);color:oklch(47% 0.125 245);font-weight:700;font-size:14px;padding:11px 16px;border-radius:12px;cursor:pointer;">+ Add your own</button>
+              <button onClick="{{ toggleSymManage }}" aria-expanded="{{ symManageOpen }}" style="border:1.5px solid oklch(90% 0.022 245);background:#FFF;color:oklch(48% 0.038 246);font-weight:700;font-size:14px;padding:11px 16px;border-radius:12px;cursor:pointer;">Show or hide</button>
+            </div>
+            <sc-if value="{{ symAddOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;gap:8px;">
+                  <input value="{{ symNewName }}" onChange="{{ onSymNewName }}" onKeyDown="{{ onSymNewKey }}" maxlength="40" aria-label="Your symptom" placeholder="e.g. Itchy skin, joint pain" style="flex:1;min-width:0;border:1.5px solid oklch(90% 0.022 245);border-radius:12px;padding:12px 13px;font-size:16px;outline:none;color:oklch(33% 0.045 248);background:oklch(98.2% 0.008 245);" />
+                  <button onClick="{{ addSymptom }}" style="border:none;background:oklch(47% 0.125 245);color:#FFF;font-weight:700;font-size:15px;padding:11px 20px;border-radius:12px;cursor:pointer;">Add</button>
+                </div>
+                <div style="font-size:13px;color:oklch(48% 0.038 246);">You'll rate it None, Mild, Moderate or Severe.</div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ symManageOpen }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <sc-for list="{{ symManage }}" as="m" hint-placeholder-count="6">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <div style="flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px;color:{{ m.fg }};">{{ m.label }}</div>
+                    <sc-if value="{{ m.custom }}" hint-placeholder-val="{{ false }}"><button onClick="{{ m.onRemove }}" aria-label="{{ m.removeLabel }}" style="border:none;background:none;color:oklch(48% 0.038 246);font-weight:700;font-size:14px;padding:10px 8px;cursor:pointer;text-decoration:underline;">Remove</button></sc-if>
+                    <button onClick="{{ m.onToggle }}" aria-label="{{ m.toggleLabel }}" style="min-width:72px;border:1.5px solid oklch(90% 0.022 245);background:#FFF;color:oklch(47% 0.125 245);font-weight:700;font-size:14px;padding:10px 14px;border-radius:99px;cursor:pointer;">{{ m.action }}</button>
+                  </div>
+                </sc-for>
+                <div style="font-size:13px;color:oklch(48% 0.038 246);line-height:1.5;">Your past answers are kept, even for symptoms you hide or remove.</div>
+              </div>
+            </sc-if>
+          </div>
+          <div style="background:#FFFFFF;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 10px rgba(30,58,84,0.05);">
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Add a note</div>
+              <div style="font-size:14px;color:oklch(48% 0.038 246);">Optional. It saves to your Journal, next to your symptoms.</div>
+            </div>
+            <textarea value="{{ symNote }}" onChange="{{ onSymNote }}" aria-label="Add a note" placeholder="Anything worth remembering…" style="border:1.5px solid oklch(90% 0.022 245);border-radius:12px;padding:11px 13px;font-size:16px;min-height:76px;resize:vertical;outline:none;color:oklch(33% 0.045 248);background:oklch(98.2% 0.008 245);"></textarea>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div role="status" style="flex:1;">
+                <sc-if value="{{ symNoteSaved }}" hint-placeholder-val="{{ false }}"><button onClick="{{ viewJournalEntries }}" style="border:none;background:none;color:oklch(47% 0.125 245);font-weight:700;font-size:14px;padding:8px 0;cursor:pointer;text-align:left;">✓ Saved. See it in Journal</button></sc-if>
+              </div>
+              <button onClick="{{ addSymNote }}" style="border:none;background:oklch(47% 0.125 245);color:#FFF;font-weight:700;font-size:15px;padding:11px 22px;border-radius:12px;cursor:pointer;" style-hover="filter:brightness(1.08);">Save note</button>
+            </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:9px;">
             <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);padding-left:4px;">Recent check-ins</div>
@@ -536,10 +585,15 @@ class Component extends DCLogic {
   FREQS = [ { label: 'Daily', v: 1 }, { label: 'Twice weekly', v: 3.5 }, { label: 'Weekly', v: 7 }, { label: 'Every 2 weeks', v: 14 }, { label: 'Every 12 weeks', v: 84 } ];
   SYMPTOMS = [
     { key: 'flushes', label: 'Hot flushes', opts: ['None', 'A few', 'Several', 'Many'] },
-    { key: 'sleep',   label: 'Sleep',       opts: ['Poor', 'Fair', 'Good', 'Great'] },
-    { key: 'mood',    label: 'Mood',        opts: ['Low', 'Okay', 'Good', 'Bright'] },
-    { key: 'energy',  label: 'Energy',      opts: ['Low', 'Okay', 'Good', 'High'] }
+    // These two keys match the original Check-in tab, so any answers saved back then show up again.
+    { key: 'Night sweats', label: 'Night sweats', opts: ['None', 'Mild', 'Moderate', 'Severe'] },
+    { key: 'sleep',   label: 'Sleep',       opts: ['Poor', 'Fair', 'Good', 'Great'], highIsGood: true },
+    { key: 'mood',    label: 'Mood',        opts: ['Low', 'Okay', 'Good', 'Bright'], highIsGood: true },
+    { key: 'energy',  label: 'Energy',      opts: ['Low', 'Okay', 'Good', 'High'], highIsGood: true },
+    { key: 'Brain fog', label: 'Brain fog', opts: ['None', 'Mild', 'Moderate', 'Severe'] }
   ];
+  SEVERITY = ['None', 'Mild', 'Moderate', 'Severe'];
+  DOT_COLORS = ['oklch(86% 0.04 245)', 'oklch(74% 0.08 255)', 'oklch(58% 0.13 290)', 'oklch(40% 0.16 320)']; // easier -> harder
   QUOTES = [
     'Be gentle with yourself — your body is doing important work.',
     'Small steps, taken kindly, still carry you forward.',
@@ -563,9 +617,12 @@ class Component extends DCLogic {
       for (let a = 1; a <= 26; a++) logs.push({ id: id++, medId: 2, ts: at(a, 21) });
       [0, 1, 2, 3, 5, 6, 7, 9, 10, 12, 13, 14].forEach(a => logs.push({ id: id++, medId: 3, ts: at(a, 7) }));
       const symDemo = {
-        [fut(0)]: { flushes: 1, sleep: 2, mood: 2, energy: 2 },
-        [fut(-1)]: { flushes: 2, sleep: 1, mood: 1, energy: 1 },
-        [fut(-3)]: { flushes: 0, sleep: 3, mood: 3, energy: 3 }
+        [fut(0)]: { flushes: 1, 'Night sweats': 0, sleep: 2, mood: 2, energy: 2, 'Brain fog': 1, c1: 1 },
+        [fut(-1)]: { flushes: 2, 'Night sweats': 1, sleep: 1, mood: 1, energy: 1, 'Brain fog': 2, c1: 1 },
+        [fut(-2)]: { flushes: 1, 'Night sweats': 1, sleep: 2, mood: 2, energy: 1, 'Brain fog': 1, c1: 2 },
+        [fut(-3)]: { flushes: 0, 'Night sweats': 0, sleep: 3, mood: 3, energy: 3, 'Brain fog': 0 },
+        [fut(-5)]: { flushes: 2, 'Night sweats': 2, sleep: 0, mood: 1, energy: 0, 'Brain fog': 2, c1: 3 },
+        [fut(-6)]: { flushes: 3, 'Night sweats': 3, sleep: 0, mood: 0, energy: 0, 'Brain fog': 3, c1: 2 }
       };
       const data = {
         meds: [
@@ -573,7 +630,7 @@ class Component extends DCLogic {
           { id: 2, name: 'Progesterone capsule', method: 'pill', interval: 1, colorIdx: 1, planned: [] },
           { id: 3, name: 'Testosterone cream', method: 'gel', interval: 1, colorIdx: 7, planned: [] }
         ],
-        logs, symptoms: symDemo, care: {},
+        logs, symptoms: symDemo, care: { customSymptoms: [{ key: 'c1', label: 'Itchy skin' }] },
         journal: [
           { ts: at(0, 9), text: 'Slept through the night for the first time in weeks. Walked 40 minutes and felt steady all morning.', milestone: true },
           { ts: at(2, 20), text: 'Hot flushes eased to two today. Yoga in the evening, early night.', milestone: false },
@@ -758,21 +815,60 @@ class Component extends DCLogic {
       return new Date(k + 'T12:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
     };
     const symToday = (data.symptoms && data.symptoms[symPeriodKey]) || {};
-    const symFields = this.SYMPTOMS.map(f => ({
+    const care = data.care || {};
+    const hiddenSyms = care.hiddenSymptoms || [];
+    const customSyms = care.customSymptoms || []; // [{ key, label, removed? }]; removed ones stay so past answers keep their name
+    const allSyms = [...this.SYMPTOMS, ...customSyms.map(c => ({ key: c.key, label: c.label, removed: c.removed, custom: true, opts: this.SEVERITY }))];
+    const activeSyms = allSyms.filter(f => !f.removed);
+    const saveCare = patch => this.save(Object.assign({}, data, { care: Object.assign({}, care, patch) }));
+    const symSummary = k => { const e = (data.symptoms || {})[k] || {}; return allSyms.filter(f => f.opts[e[f.key]] !== undefined).map(f => f.label + ': ' + f.opts[e[f.key]]).join('  ·  '); };
+    const weekKeyOf = d => 'W:' + this.dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)));
+    const monthKeyOf = d => 'M:' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    const symDotKeys = Array.from({ length: 7 }, (_, n) => {
+      const back = 6 - n, y = _sNow.getFullYear(), m = _sNow.getMonth(), d = _sNow.getDate();
+      return symFreq === 'weekly' ? weekKeyOf(new Date(y, m, d - back * 7)) : symFreq === 'monthly' ? monthKeyOf(new Date(y, m - back, 1)) : this.dayKey(new Date(y, m, d - back));
+    });
+    const symFields = activeSyms.filter(f => !hiddenSyms.includes(f.key)).map(f => ({
       label: f.label,
+      dotsLabel: f.label + ', oldest to newest: ' + symDotKeys.map(k => f.opts[((data.symptoms || {})[k] || {})[f.key]] || 'no answer').join(', '),
+      dots: symDotKeys.map(k => {
+        const v = ((data.symptoms || {})[k] || {})[f.key];
+        const c = v === undefined ? null : this.DOT_COLORS[f.highIsGood ? 3 - v : v];
+        return { bg: c || 'transparent', border: c || 'oklch(87% 0.026 245)' };
+      }),
       options: f.opts.map((o, i) => ({
         label: o,
         bg: symToday[f.key] === i ? 'oklch(47% 0.125 245)' : '#FFF',
         border: symToday[f.key] === i ? 'oklch(47% 0.125 245)' : 'oklch(90% 0.022 245)',
         fg: symToday[f.key] === i ? '#FFF' : 'oklch(48% 0.038 246)',
-        onTap: () => { const cur = Object.assign({}, (data.symptoms || {})[symPeriodKey] || {}, { [f.key]: i }); this.save(Object.assign({}, data, { symptoms: Object.assign({}, data.symptoms, { [symPeriodKey]: cur }) })); }
+        onTap: () => {
+          const cur = Object.assign({}, symToday), symptoms = Object.assign({}, data.symptoms);
+          if (cur[f.key] === i) delete cur[f.key]; else cur[f.key] = i;
+          if (Object.keys(cur).length) symptoms[symPeriodKey] = cur; else delete symptoms[symPeriodKey];
+          this.save(Object.assign({}, data, { symptoms }));
+        }
       }))
     }));
-    const symHistory = Object.keys(data.symptoms || {}).sort((a, b) => symKeyTs(b) - symKeyTs(a)).slice(0, 14).map(k => {
-      const e = data.symptoms[k] || {};
-      const summary = this.SYMPTOMS.filter(f => e[f.key] !== undefined).map(f => f.label + ': ' + f.opts[e[f.key]]).join('  ·  ');
-      return { date: symKeyLabel(k), summary };
-    }).filter(h => h.summary);
+    const symManage = activeSyms.map(f => {
+      const hidden = hiddenSyms.includes(f.key);
+      return {
+        label: f.label, custom: !!f.custom, action: hidden ? 'Show' : 'Hide', fg: hidden ? 'oklch(55% 0.03 246)' : 'oklch(33% 0.045 248)',
+        toggleLabel: (hidden ? 'Show ' : 'Hide ') + f.label, removeLabel: 'Remove ' + f.label,
+        onToggle: () => saveCare({ hiddenSymptoms: hidden ? hiddenSyms.filter(x => x !== f.key) : [...hiddenSyms, f.key] }),
+        onRemove: () => saveCare({ customSymptoms: customSyms.map(c => c.key === f.key ? Object.assign({}, c, { removed: true }) : c), hiddenSymptoms: hiddenSyms.filter(x => x !== f.key) })
+      };
+    });
+    const addSymptom = () => {
+      const label = (this.state.symNewName || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+      if (!label) return;
+      // Same name as an existing one (hidden or removed included): bring that one back instead of making a duplicate.
+      const same = allSyms.find(f => f.label.toLowerCase() === label.toLowerCase());
+      if (same) saveCare({ hiddenSymptoms: hiddenSyms.filter(x => x !== same.key), customSymptoms: customSyms.map(c => c.key === same.key ? { key: c.key, label: c.label } : c) });
+      else saveCare({ customSymptoms: [...customSyms, { key: 'c' + Date.now(), label }] });
+      this.setState({ symNewName: '', symAddOpen: false });
+    };
+    const symHistory = Object.keys(data.symptoms || {}).sort((a, b) => symKeyTs(b) - symKeyTs(a))
+      .map(k => ({ date: symKeyLabel(k), summary: symSummary(k) })).filter(h => h.summary).slice(0, 14);
     const noSymHistory = symHistory.length === 0;
     const symPeriodWord = symFreq === 'weekly' ? 'week' : symFreq === 'monthly' ? 'month' : 'day';
     const symHeading = symFreq === 'weekly' ? 'How has this week been?' : symFreq === 'monthly' ? 'How has this month been?' : 'How are you today?';
@@ -782,7 +878,16 @@ class Component extends DCLogic {
     }));
     const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
 
-    const journalItems = [...data.journal].sort((a, b) => b.ts - a.ts).map(j => ({
+    // Journal entries and check-ins are linked by date: that day's check-in, else that week's, else that month's.
+    const symForDate = ts => {
+      const d = new Date(ts);
+      for (const [k, when] of [[this.dayKey(d), 'That day:'], [weekKeyOf(d), 'That week:'], [monthKeyOf(d), 'That month:']]) {
+        const text = symSummary(k);
+        if (text) return { hasSym: true, symWhen: when, symText: text };
+      }
+      return { hasSym: false, symWhen: '', symText: '' };
+    };
+    const journalItems = [...data.journal].sort((a, b) => b.ts - a.ts).map(j => Object.assign(symForDate(j.ts), {
       date: new Date(j.ts).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }),
       text: j.text, milestone: j.milestone,
       bg: j.milestone ? 'oklch(97.5% 0.014 240)' : '#FFFFFF', border: j.milestone ? 'oklch(90% 0.036 240)' : '#FFFFFF',
@@ -811,6 +916,22 @@ class Component extends DCLogic {
       todayLabel, navItems,
       goHome: () => this.setState({ view: 'today' }),
       showToday: view === 'today', showCalendar: view === 'calendar', showJournal: view === 'journal', showSymptoms: view === 'symptoms', showMore: view === 'more',
+      noSymFields: symFields.length === 0, symManage, addSymptom,
+      symAddOpen: !!this.state.symAddOpen, symManageOpen: !!this.state.symManageOpen,
+      toggleSymAdd: () => this.setState({ symAddOpen: !this.state.symAddOpen, symManageOpen: false }),
+      toggleSymManage: () => this.setState({ symManageOpen: !this.state.symManageOpen, symAddOpen: false }),
+      symNewName: this.state.symNewName || '',
+      onSymNewName: e => this.setState({ symNewName: e.target.value }),
+      onSymNewKey: e => { if (e.key === 'Enter') addSymptom(); },
+      symNote: this.state.symNote || '', symNoteSaved: !!this.state.symNoteSaved,
+      onSymNote: e => this.setState({ symNote: e.target.value, symNoteSaved: false }),
+      addSymNote: () => {
+        const text = (this.state.symNote || '').trim();
+        if (!text) return;
+        this.save(Object.assign({}, data, { journal: [...data.journal, { ts: Date.now(), text, milestone: false }] }));
+        this.setState({ symNote: '', symNoteSaved: true });
+      },
+      viewJournalEntries: () => { this.setState({ view: 'journal', showEntries: true, symNoteSaved: false }); window.scrollTo(0, 0); },
       symFields, symHistory, noSymHistory, symTodayLabel: todayLabel, symHeading, symPeriodWord, symFreqOpts,
       hasMeds: data.meds.length > 0, noMeds: this.state.loaded && data.meds.length === 0,
       medCards, journalItems, historyItems, legendItems,

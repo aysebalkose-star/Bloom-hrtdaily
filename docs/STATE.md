@@ -49,7 +49,7 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 | Payhip | Checkout / payments ($39 one-time) | buy buttons in `index.html`, `paywall.js` |
 | balkose.com (`aysebalkose-star/balkose`) | Canonical content cross-posts | `/blog/hrt-daily/` on that repo |
 | Browser `localStorage` | The only datastore (no backend) | `app.html` + `support.js` |
-| Service worker | Offline / PWA cache | `sw.js` (cache `hrtdaily-v17`) |
+| Service worker | Offline / PWA cache | `sw.js` (cache `hrtdaily-v18`) |
 
 **Target ○** — planned, not live:
 
@@ -78,9 +78,9 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 | Area | File(s) | Status | Notes |
 |---|---|---|---|
 | Landing page | `index.html` | ✅ | header (logo + Download app + Open the app), headline, app screenshot, FAQ, JSON-LD |
-| The app | `app.html` + `support.js` | ✅ | Today / Calendar / Journal / Symptoms / More; ✦ Unlock in header + More; calendar tap → log/plan/add; Symptoms check-in (daily/weekly/monthly) uses `symptoms` + `care.symptomFreq`; exported from Claude Design |
+| The app | `app.html` + `support.js` | ✅ | Today / Calendar / Journal / Symptoms / More; ✦ Unlock in header + More; calendar tap → log/plan/add; Symptoms check-in (daily/weekly/monthly) uses `symptoms` + `care.symptomFreq`; own/hidden symptoms in `care.customSymptoms` + `care.hiddenSymptoms`; check-in notes save to `journal`, and Journal entries show the check-in for their date; exported from Claude Design |
 | Paywall gate | `paywall.js` | ✅ | `FREE_LIMIT=1`, SHA-256 unlock, floating unlock button, modal |
-| Offline / cache | `sw.js` | ✅ | network-first HTML/JS, cache-first images, cache `hrtdaily-v17` |
+| Offline / cache | `sw.js` | ✅ | network-first HTML/JS, cache-first images, cache `hrtdaily-v18` |
 | Data store | `localStorage['hrt-daily-v1']` | ✅ | one JSON blob on the device |
 | Blog | `blog.html` + 57 `*.html` articles | ✅ | Article + FAQ + Breadcrumb JSON-LD; FAQ data must match the visible page. Mental-health pages carry crisis lines, and the dark-thoughts page has no sales box on purpose |
 | SEO / AEO / GEO | `robots.txt`, `llms.txt`, `sitemap.xml` | ✅ | AI crawlers allowed; all pages indexed |
