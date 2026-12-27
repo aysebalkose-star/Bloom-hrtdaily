@@ -34,6 +34,7 @@
       // iPhones can clear a web view's storage when space is low, so keep a second copy in a normal file.
       var raw = IOS && localStorage.getItem('hrt-daily-v1');
       if (raw) Phone.keepCopy({ data: raw }).catch(function (e) { console.error('Copy:', e); });
+      if (IOS) iphoneExtras();
       clearTimeout(timer);
       timer = setTimeout(function () { queue = queue.then(apply).catch(function (e) { console.error('Reminders:', e); }); }, 250);
     },
@@ -45,6 +46,50 @@
     nextFor: function (data, med) { return R.datesFor(data, med, new Date(), 1)[0] || null; }
   };
   window.hrtdNative = native;
+
+  /* iPhone only: Apple's tab bar, the lock, the Home Screen widget, and a tap you can feel when a dose is logged. */
+  var logged = null;
+  function iphoneExtras() {
+    var data = read(), count = (data.logs || []).length;
+    if (logged !== null && count > logged) Phone.tapFeedback();
+    logged = count;
+    var next = (data.meds || []).map(function (med) {
+      var color = hooks.colorOf ? rgb(hooks.colorOf(med)) : [58, 110, 168];
+      return { name: med.name, date: R.nextDay(data, med, new Date()), color: color };
+    }).filter(function (t) { return t.date; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    Phone.keepWidget({ treatments: next }).catch(function (e) { console.error('Widget:', e); });
+  }
+  // The widget needs plain red, green and blue. Drawing one dot converts any CSS colour.
+  function rgb(css) {
+    var c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    c.fillStyle = css; c.fillRect(0, 0, 1, 1);
+    return Array.from(c.getImageData(0, 0, 1, 1).data.slice(0, 3));
+  }
+  if (IOS) {
+    var tab = 'today', covered = false, sent = 'today';
+    var sendTab = function () {
+      var hidden = covered || !!document.getElementById('hrtd-paywall'); // a sheet is open, so the tab bar makes room for it
+      if (sent === tab + hidden) return;
+      sent = tab + hidden;
+      Phone.showTab({ tab: tab, hidden: hidden });
+    };
+    native.showTab = function (view, sheet) {
+      if (view !== tab) window.scrollTo(0, 0);
+      tab = view; covered = sheet; sendTab();
+    };
+    Phone.addListener('tab', function (e) {
+      if (e.tab === tab) window.scrollTo({ top: 0, behavior: 'smooth' });
+      else if (hooks.onTab) hooks.onTab(e.tab);
+    });
+    document.addEventListener('DOMContentLoaded', function () { new MutationObserver(sendTab).observe(document.body, { childList: true }); });
+
+    var setLockInfo = function (r) { native.lock = r.name ? r : null; if (hooks.onChange) hooks.onChange(); };
+    native.lock = null; // { name: 'Face ID', on: false }
+    native.setLock = function (on) {
+      Phone.setLock({ on: on }).then(setLockInfo).then(function () { native.sync(); }).catch(function (e) { console.error('Lock:', e); });
+    };
+    Phone.lockInfo().then(setLockInfo).catch(function (e) { console.error('Lock:', e); });
+  }
 
   /* The monthly subscription, through the phone's own store. The phone side is a "HrtDaily" plugin with
      product() -> {price}, and buy(), restore(), status() -> {status}: 'owned' | 'ended' | 'none' | 'pending' | 'cancelled',

@@ -190,6 +190,15 @@
               </sc-if>
             </div>
           </sc-if>
+          <sc-if value="{{ showLock }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px rgba(30,58,84,0.05);">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="flex:1;font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">{{ lockTitle }}</div>
+                <button onClick="{{ toggleLock }}" role="switch" aria-checked="{{ lockOn }}" aria-label="{{ lockTitle }}" style="border:1.5px solid {{ lockBorder }};background:{{ lockBg }};color:{{ lockFg }};font-weight:700;font-size:15px;min-width:64px;padding:10px 16px;border-radius:99px;cursor:pointer;">{{ lockLabel }}</button>
+              </div>
+              <div style="font-size:15px;color:oklch(48% 0.038 246);line-height:1.55;">Keeps your entries private if someone else picks up your phone. Your phone's passcode works too. The Home Screen widget leaves out treatment names while this is on.</div>
+            </div>
+          </sc-if>
           <sc-if value="{{ isWeb }}" hint-placeholder-val="{{ true }}">
           <button onClick="{{ toggleInstallHelp }}" style="border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;" style-hover="background:oklch(98.2% 0.008 245);">
             <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 240);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:oklch(47% 0.125 245);">↓</div>
@@ -613,7 +622,8 @@
       </div>
     </sc-if>
 
-    <!-- BOTTOM NAV -->
+    <!-- BOTTOM NAV (the iPhone app has Apple's own tab bar instead) -->
+    <sc-if value="{{ webNav }}" hint-placeholder-val="{{ true }}">
     <div style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:rgba(246,249,252,0.96);border-top:1.5px solid oklch(90% 0.022 245);display:flex;flex-direction:row;padding-top:10px;padding-bottom:14px;padding-left:8px;padding-right:8px;z-index:40;">
       <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="5">
         <button onClick="{{ n.onTap }}" style="flex:1;border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px;padding-bottom:8px;">
@@ -622,6 +632,7 @@
         </button>
       </sc-for>
     </div>
+    </sc-if>
   </div>
 </div>
 </x-dc>
@@ -672,7 +683,7 @@ class Component extends DCLogic {
   ];
 
   componentDidMount() {
-    if (this.native) this.native.attach({ onBack: () => this.goBack(), onChange: () => this.forceUpdate() });
+    if (this.native) this.native.attach({ onBack: () => this.goBack(), onChange: () => this.forceUpdate(), onTab: view => this.setState({ view, prevView: this.state.view }), colorOf: med => this.colorOf(med).deep });
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); this.setState({ deferredPrompt: e }); });
     const u = new URLSearchParams(location.search), P = this.props || {};
     const q = { get: k => (P[k] != null ? String(P[k]) : u.get(k)) };
@@ -714,6 +725,10 @@ class Component extends DCLogic {
       if (raw) this.setState({ data: Object.assign({ meds: [], logs: [], symptoms: {}, journal: [], care: {} }, JSON.parse(raw)), loaded: true });
       else this.setState({ loaded: true });
     } catch (e) { this.setState({ loaded: true }); }
+  }
+  componentDidUpdate() {
+    const s = this.state;
+    if (this.native && this.native.showTab) this.native.showTab(s.view, !!(s.showAdd || s.dayMenu || s.plannerId !== null));
   }
   save(data) { if (this.demo) return this.setState({ data }); localStorage.setItem('hrt-daily-v1', JSON.stringify(data)); this.setState({ data }); if (this.native) this.native.sync(); }
   // Set only inside the Android and iPhone apps (android-app/web/native.js). On the website this is undefined.
@@ -992,7 +1007,7 @@ class Component extends DCLogic {
     }));
 
     // Reminders (Android app only)
-    const native = this.native, rem = care.reminders || {}, remindersOn = !!(native && rem.on);
+    const native = this.native, rem = care.reminders || {}, remindersOn = !!(native && rem.on), lock = native && native.lock;
     const saveRem = patch => saveCare({ reminders: Object.assign({}, rem, patch) });
     const remindItems = remindersOn ? data.meds.map(med => {
       const next = native.nextFor(data, med);
@@ -1006,7 +1021,10 @@ class Component extends DCLogic {
     const editing = this.state.editingId !== null;
     return Object.assign({
       todayLabel, navItems,
-      isNative: !!native, isWeb: !native,
+      isNative: !!native, isWeb: !native, webNav: !(native && native.ios),
+      showLock: !!lock, lockTitle: lock ? 'Lock with ' + lock.name : '', lockOn: !!(lock && lock.on), lockLabel: lock && lock.on ? 'On' : 'Off',
+      lockBg: lock && lock.on ? 'oklch(47% 0.125 245)' : '#FFF', lockFg: lock && lock.on ? '#FFF' : 'oklch(48% 0.038 246)', lockBorder: lock && lock.on ? 'oklch(47% 0.125 245)' : 'oklch(90% 0.022 245)',
+      toggleLock: () => native.setLock(!lock.on),
       showSiteLinks: !(native && native.ios), // the website sells access, which Apple doesn't let an iPhone app link to
       lateNote: !!native && !native.ios,
       moreIntro: native ? (native.ios ? 'Reminders and help.' : 'Reminders, reading and help.') : 'Install HRT Daily, check in daily, and help others find it.',
