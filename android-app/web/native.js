@@ -5,7 +5,7 @@
   var App = capacitorApp.App;
   var R = window.hrtdReminders;
   var IOS = Capacitor.getPlatform() === 'ios';
-  var Phone = IOS ? Capacitor.registerPlugin('HrtDaily') : null; // ios/App/App/HrtDailyPlugin.swift
+  var Phone = Capacitor.registerPlugin('HrtDaily'); // HrtDailyPlugin.swift on iPhone, HrtDailyPlugin.java on Android
   var hooks = {};
   var queue = Promise.resolve();
   var timer = null;
@@ -50,7 +50,7 @@
      product() -> {price}, and buy(), restore(), status() -> {status}: 'owned' | 'ended' | 'none' | 'pending' | 'cancelled',
      plus manage() and a "purchasesChanged" event. paywall.js draws the buttons. When a subscription ends, people keep
      everything they entered and can't add more treatments. */
-  if (Phone) {
+  {
     var state = 'none';
     var settle = function (r) {
       if (r.status === 'owned' || r.status === 'ended' || r.status === 'none') state = r.status;
@@ -68,7 +68,7 @@
     native.store = {
       name: IOS ? 'the App Store' : 'Google Play',
       account: IOS ? 'Apple account' : 'Google account',
-      terms: IOS ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : 'https://hrtdaily.com/terms.html',
+      terms: IOS ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : 'https://hrtdaily.com/phone-app.html',
       active: function () { return state === 'owned'; },
       product: function () { return Phone.product(); },
       buy: function () { return Phone.buy().then(settle); },

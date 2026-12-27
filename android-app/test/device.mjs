@@ -44,12 +44,39 @@ await p.getByLabel('Reminder time for Estradiol patch').waitFor();
 await sleep(2000); shot('3-reminders');
 console.log('alarms set:', await until('reminders are set on the phone', alarms, 20));
 await p.getByRole('button', { name: 'Unlock more treatments' }).click();
+await p.getByRole('button', { name: 'Subscribe · $7.00 a month' }).waitFor();
 await sleep(500); shot('4-unlock');
 assert.equal(await p.getByText('$39').count(), 0, 'no outside price in the Android app');
 sh('input keyevent BACK'); await sleep(800);
 assert.equal(await p.locator('#hrtd-paywall').count(), 0, 'back closes the unlock box');
 sh('input keyevent BACK'); await sleep(800);
 await p.getByText('Recent doses').waitFor(); console.log('ok: back returns to Today');
+// Subscribing, in the test app's pretend store. The second treatment is the one that asks for it.
+const meds = () => p.evaluate(() => JSON.parse(localStorage.getItem('hrt-daily-v1')).meds.length);
+async function addTreatment(name) {
+  await p.getByRole('button', { name: '+ Add', exact: true }).click();
+  await p.getByPlaceholder('Name, e.g. Estradiol patch 50mcg').fill(name);
+  await p.getByRole('button', { name: 'Add to my plan' }).click();
+}
+await addTreatment('Second treatment');
+await p.getByRole('button', { name: /^Subscribe/ }).click();
+await until('backing out of the store', () => tap('CANCEL') || tap('Cancel'), 20);
+await sleep(500); assert.equal(await meds(), 1, 'nothing is added without paying');
+await p.getByRole('button', { name: /^Subscribe/ }).click();
+await sleep(1000); shot('4b-pretend-store');
+await until('subscribing', () => tap('SUBSCRIBE') || tap('Subscribe'), 20);
+await until('the waiting treatment is added', async () => await meds() === 2, 20);
+await p.getByRole('button', { name: 'More' }).click();
+await p.getByRole('button', { name: 'Manage your subscription' }).click();
+await until('ending the subscription', () => tap('END IT') || tap('End it'), 20);
+await p.getByRole('button', { name: 'Unlock more treatments' }).waitFor();
+assert.equal(await meds(), 2, 'everything entered is kept');
+await p.getByRole('button', { name: 'Today' }).click();
+await addTreatment('Third treatment');
+await p.getByRole('button', { name: /^Subscribe/ }).waitFor();
+assert.equal(await meds(), 2, 'no more can be added');
+console.log('ok: an ended subscription keeps entries and stops new treatments');
+sh('input keyevent BACK'); await sleep(2500);
 await p.getByRole('button', { name: 'Calendar' }).click(); await sleep(500); shot('5-calendar');
 await p.getByRole('button', { name: 'Symptoms' }).click(); await sleep(500); shot('6-symptoms');
 
@@ -67,7 +94,7 @@ sh('cmd statusbar collapse');
 
 launch(); p = await page();
 await p.getByText('Recent doses').waitFor();
-assert.ok(await p.getByRole('button', { name: 'New patch' }).count(), 'data is still there');
+assert.ok(await p.getByRole('button', { name: 'New patch' }).count() > 0, 'data is still there');
 await sleep(1000); shot('8-after-restart');
 console.log('All checks passed');
 process.exit();

@@ -13,6 +13,7 @@ There is one app to maintain: change `../app.html` and the next build of each pi
 | `web/native.js` | Sets the phone's notifications and handles the back button |
 | `android/` | The Android project |
 | `ios/` | The iPhone project. `HrtDailyPlugin.swift` holds buying through Apple and the second copy of entries |
+| `../phone-app.html` | Terms and privacy for both phone apps, with no prices or shop links |
 | `test/device.mjs` | Runs the app on an emulator and checks it |
 
 **Build:** GitHub Actions ("Android app") builds and tests every pull request that touches the app. Open the run
@@ -23,9 +24,27 @@ and download `HRT-Daily-test-app`. To build locally you need Node 24, Java 21 an
 throwaway key in this folder. The Google Play version is `com.hrtdaily.app` and needs its own private signing key,
 which must never be committed.
 
+**Links:** neither app links to the blog or sign-up form, because the website sells access and the stores don't let an app
+lead people to other ways of paying.
+
 **Privacy:** entries stay on the phone. Cloud backup is switched off; copying directly to a new phone still works.
 Notifications say only "You have something due today" unless the user chooses to show treatment names.
 Reminders are not to-the-minute, so the app doesn't need Android's exact-alarm permission.
+
+**Paying:** a monthly subscription through Google Play (`PlayStore.java`). The price comes from Play Console, so changing
+it needs no new app version. When it ends, people keep their entries but can't add more treatments. Google only sells
+inside published apps, so the test app uses a pretend store and never takes money. **The real purchase has not been tried
+yet**; that needs a Play Console account.
+
+**Before Google Play**
+- [ ] Google Play developer account. Ask Google whether a personal HRT tracker needs an Organization account.
+- [ ] A private signing key, and the app `com.hrtdaily.app` uploaded to internal testing.
+- [ ] In Play Console, *Monetize with Play > Subscriptions*: product ID `com.hrtdaily.app.unlimited.monthly`, name "HRT Daily
+      Unlimited", one auto-renewing monthly base plan at $7 (Ayse's price for now). Activate it.
+- [ ] Add your own Google account as a licence tester, then try subscribing, cancelling and restoring with no real charge.
+- [ ] Unlock codes from the website still work on Android. Google's
+      [payments page](https://support.google.com/googleplay/android-developer/answer/10281818) doesn't say whether an app that also
+      sells a subscription may accept them. Ask Google, and remove the code box if they say no.
 
 ## iPhone
 
@@ -36,8 +55,6 @@ with Xcode 26 or later: `npm ci && npm run sync:ios`, then open `ios/App/App.xco
 - **Paying:** a monthly subscription through Apple, `com.hrtdaily.app.unlimited.monthly`. The price is set in App Store
   Connect, not in the code. When it ends, people keep their entries but can't add more treatments. Unlock codes are left out
   because Apple's [rule 3.1.1](https://developer.apple.com/app-store/review/guidelines/) doesn't allow them.
-- **Links:** no blog or sign-up links, because the website sells access. Outside the US, Apple doesn't allow an app to
-  lead people to other ways of paying.
 - **Reminders:** an iPhone keeps 64 per app. If the list is full, the last one asks the person to open the app, which plans more.
 - **Storage:** iOS can clear a web view's storage, so a second copy of the entries is kept in a file on the phone and put
   back if needed. Both are left out of backups, because Apple doesn't allow health information in iCloud. Someone changing
@@ -48,5 +65,4 @@ with Xcode 26 or later: `npm ci && npm run sync:ios`, then open `ios/App/App.xco
 - [ ] In App Store Connect: the app `com.hrtdaily.app`, and a monthly auto-renewing subscription `com.hrtdaily.app.unlimited.monthly` at $7 (Ayse's price for now)
       in a group called "HRT Daily Unlimited".
 - [ ] Signing, and a first upload to TestFlight.
-- [ ] `../privacy.html`: say that iPhone subscriptions are handled by Apple.
 - [ ] Try on a real iPhone: subscribing, restoring, cancelling, reminders.

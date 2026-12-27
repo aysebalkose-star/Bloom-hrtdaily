@@ -65,7 +65,9 @@ if (ios) {
   // Keeps scrolled text from showing behind the clock.
   swap("  *{box-sizing:border-box;", "  body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:oklch(98.6% 0.007 245);z-index:30;}\n  *{box-sizing:border-box;");
 } else swap(', viewport-fit=cover', '');
-for (const page of ['blog', 'notify', 'privacy']) swap(`href="./${page}.html"`, `href="https://hrtdaily.com/${page}.html"`);
+for (const page of ['blog', 'notify']) swap(`href="./${page}.html"`, `href="https://hrtdaily.com/${page}.html"`); // hidden in the phone apps
+// A page with no prices or shop links: the stores don't let an app lead people to another way of paying.
+swap('href="./privacy.html"', 'href="https://hrtdaily.com/phone-app.html#privacy"');
 
 const leftover = html.match(/(src|href)="\.\/[^"]+\.html"|fonts\.googleapis|serviceWorker/);
 if (leftover) throw new Error(`Website-only code is still in the phone app: ${leftover[0]}`);

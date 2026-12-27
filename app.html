@@ -1007,10 +1007,10 @@ class Component extends DCLogic {
     return Object.assign({
       todayLabel, navItems,
       isNative: !!native, isWeb: !native,
-      showSiteLinks: !(native && native.ios), // the website sells access, which Apple doesn't let an iPhone app link to
+      showSiteLinks: !native, // the website sells access, and neither store lets an app link to another way of paying
       lateNote: !!native && !native.ios,
-      moreIntro: native ? (native.ios ? 'Reminders and help.' : 'Reminders, reading and help.') : 'Install HRT Daily, check in daily, and help others find it.',
-      unlockSub: native ? (native.store ? 'A monthly subscription. Cancel any time' : 'Already bought it? Enter your code') : 'One-off $39 — track as many as you need',
+      moreIntro: native ? 'Reminders and help.' : 'Install HRT Daily, check in daily, and help others find it.',
+      unlockSub: native ? 'A monthly subscription. Cancel any time' : 'One-off $39 — track as many as you need',
       remindersOn, remindItems, remindersBlocked: remindersOn && native.blocked,
       remindLabel: remindersOn ? 'On' : 'Off', remindBg: remindersOn ? 'oklch(47% 0.125 245)' : '#FFF', remindFg: remindersOn ? '#FFF' : 'oklch(48% 0.038 246)', remindBorder: remindersOn ? 'oklch(47% 0.125 245)' : 'oklch(90% 0.022 245)',
       remindNames: !!rem.names, remindNamesLabel: rem.names ? 'On' : 'Off',
