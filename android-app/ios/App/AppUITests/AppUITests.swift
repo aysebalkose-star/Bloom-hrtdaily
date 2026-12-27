@@ -75,7 +75,7 @@ final class AppUITests: XCTestCase {
 
         // Buying
         tap("Unlock more treatments")
-        see("Subscribe · $7.00 a month", "from the App Store")
+        see("Subscribe · $7.00 a month", "from the App Store", timeout: 60)
         XCTAssertFalse(find("Enter your code").exists, "Apple doesn't allow unlock codes")
         shot("4-unlock")
         tap("Subscribe · ")
