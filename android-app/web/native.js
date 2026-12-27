@@ -50,7 +50,7 @@
   if (IOS) {
     var owned = function (r) {
       if (r.status === 'owned') localStorage.setItem('hrtd_pro', '1');
-      if (r.status === 'refunded') localStorage.removeItem('hrtd_pro');
+      if (r.status === 'ended') localStorage.removeItem('hrtd_pro');
       return r;
     };
     native.store = {

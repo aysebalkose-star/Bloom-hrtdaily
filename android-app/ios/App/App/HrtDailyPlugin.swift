@@ -36,10 +36,11 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
         return product
     }
 
-    /// "refunded" only when Apple says so. Having no record isn't proof, for example when signed out.
+    /// "ended" (refunded or expired) only when Apple says so. Having no record isn't proof, for example when signed out.
     private func ownership() async -> String {
         guard case .verified(let transaction)? = await Transaction.latest(for: Self.productID) else { return "none" }
-        return transaction.revocationDate == nil ? "owned" : "refunded"
+        let expired = transaction.expirationDate.map { $0 < Date() } ?? false // only a subscription has an end date
+        return transaction.revocationDate != nil || expired ? "ended" : "owned"
     }
 
     @objc func product(_ call: CAPPluginCall) {
