@@ -29,7 +29,9 @@ jobs:
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath ios/DerivedData CODE_SIGNING_ALLOWED=NO build -quiet
       - name: Test on a simulated iPhone
         run: |
-          id=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const p=Object.keys(d).filter(k=>/iOS/.test(k)).sort((a,b)=>a.localeCompare(b,"en",{numeric:true})).reverse().flatMap(k=>d[k]).filter(x=>/^iPhone \d+( Pro)?$/.test(x.name));console.error(p[0].name);console.log(p[0].udid)')
+          # Apple's pretend App Store doesn't answer on the iOS 26.4 and 26.5 simulators, so use 26.2.
+          xcrun simctl list runtimes
+          id=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const p=(d["com.apple.CoreSimulator.SimRuntime.iOS-26-2"]||[]).find(x=>/^iPhone \d+( Pro)?$/.test(x.name));if(!p)throw Error("No iPhone with iOS 26.2 on this machine");console.error(p.name);console.log(p.udid)')
           xcodebuild test -project ios/App/App.xcodeproj -scheme App -destination "id=$id" -derivedDataPath ios/DerivedData -resultBundlePath result.xcresult | grep -vE '^    (cd|export|builtin|/)' | tail -150
           exit ${PIPESTATUS[0]}
       - name: Collect the screenshots
