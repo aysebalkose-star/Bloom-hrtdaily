@@ -14,14 +14,11 @@ jobs:
       fail-fast: false
       matrix:
         # The app is made for iPhone, but Apple reviews iPhone apps on iPads too (rule 2.4.1).
-        # Two kinds of machine, because GitHub sometimes runs out of one of them. Not the Intel
-        # ones (macos-26-intel): the simulator is too slow there to finish the test.
-        include:
-          - { device: iPhone, machine: macos-26, xcode: '26.6' }
-          - { device: iPad, machine: macos-15, xcode: '26.3' }
-    runs-on: ${{ matrix.machine }}
+        device: [iPhone, iPad]
+    # GitHub often runs out of macos-26, and the simulator is too slow to finish on macos-26-intel.
+    runs-on: macos-15
     env:
-      DEVELOPER_DIR: /Applications/Xcode_${{ matrix.xcode }}.app
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app
     timeout-minutes: 60
     defaults:
       run:
@@ -60,10 +57,6 @@ jobs:
           mkdir -p screenshots
           node -e 'const fs=require("fs");for(const t of JSON.parse(fs.readFileSync("raw/manifest.json")))for(const a of t.attachments)if(/\.png$/.test(a.exportedFileName))fs.copyFileSync("raw/"+a.exportedFileName,"screenshots/"+a.suggestedHumanReadableName.replace(/_\d+_[0-9A-F-]+(?=\.png)/,""))'
           ls screenshots
-      - name: TEMPORARY print screenshots
-        if: always()
-        run: |
-          for f in screenshots/*.png; do [ -f "$f" ] || continue; sips -Z 900 -s format jpeg -s formatOptions 45 "$f" --out /tmp/s.jpg >/dev/null; echo "IMG $(basename "$f" .png | tr ' ' _) $(base64 -i /tmp/s.jpg | tr -d '\n')"; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
