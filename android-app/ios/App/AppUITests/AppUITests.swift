@@ -34,10 +34,12 @@ final class AppUITests: XCTestCase {
         sleep(1)
     }
 
-    func tap(_ label: String) {
-        let element = find(label, in: .button)
+    func tap(_ label: String, in type: XCUIElement.ElementType = .button) {
+        let element = find(label, in: type)
         if !element.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No button \"\(label)\"") }
-        for _ in 0..<6 where !element.isHittable { app.swipeUp() }
+        // The page scrolls behind the tab bar, so bring the button out from under it first.
+        let bar = app.tabBars.firstMatch
+        for _ in 0..<6 where !element.isHittable || (bar.exists && bar.isHittable && element.frame.maxY > bar.frame.minY) { app.swipeUp() }
         element.tap()
     }
 
@@ -58,7 +60,7 @@ final class AppUITests: XCTestCase {
 
         // Reminders
         tap("Want a reminder")
-        find("Treatment reminders", in: .switch).tap()
+        tap("Treatment reminders", in: .switch)
         let allow = springboard.buttons["Allow"]
         XCTAssert(allow.waitForExistence(timeout: 20), "iPhone never asked to allow notifications")
         allow.tap()
@@ -93,7 +95,7 @@ final class AppUITests: XCTestCase {
 
         // The lock. The computer running the test keeps showing the simulated phone a matching face.
         openTab("More")
-        find("Lock with", in: .switch).tap()
+        tap("Lock with", in: .switch)
         let allowFace = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK'}")).firstMatch
         if allowFace.waitForExistence(timeout: 8) { allowFace.tap() }
         let on = find("Lock with", in: .switch)
@@ -131,7 +133,7 @@ final class AppUITests: XCTestCase {
         see("Unlock more treatments", "after the subscription ended")
         shot("10-subscription-ended")
 
-        find("Lock with", in: .switch).tap()
+        tap("Lock with", in: .switch)
         let off = expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: find("Lock with", in: .switch))
         wait(for: [off], timeout: 30)
     }

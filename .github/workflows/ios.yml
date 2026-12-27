@@ -16,8 +16,8 @@ jobs:
         # The app is made for iPhone, but Apple reviews iPhone apps on iPads too (rule 2.4.1).
         # Two kinds of machine, because GitHub sometimes runs out of one of them.
         include:
-          - { device: iPhone, machine: macos-26-intel }
-          - { device: iPad, machine: macos-26 }
+          - { device: iPhone, machine: macos-26 }
+          - { device: iPad, machine: macos-26-intel }
     runs-on: ${{ matrix.machine }}
     timeout-minutes: 60
     defaults:
