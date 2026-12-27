@@ -49,14 +49,14 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 | Payhip | Checkout / payments ($39 one-time) | buy buttons in `index.html`, `paywall.js` |
 | balkose.com (`aysebalkose-star/balkose`) | Canonical content cross-posts | `/blog/hrt-daily/` on that repo |
 | Browser `localStorage` | The only datastore (no backend) | `app.html` + `support.js` |
-| Service worker | Offline / PWA cache | `sw.js` (cache `hrtdaily-v20`) |
+| Service worker | Offline / PWA cache | `sw.js` (cache `hrtdaily-v22`) |
 
 **Target ○** — planned, not live:
 
 | Service | Role | State |
 |---|---|---|
 | Android app | `android-app/`, `.github/workflows/android.yml` | ◐ | Capacitor shell around `app.html` with on-phone reminders; test build made by GitHub Actions. **Not on Google Play; no way to buy inside it yet** |
-| iPhone app | `android-app/ios/`, `.github/workflows/ios.yml` | ◐ | Same Capacitor project as Android, plus a monthly subscription through Apple (StoreKit). Tested on a simulated iPhone only. **Not in the App Store; needs an Apple Developer account and the subscription set up there** |
+| iPhone app | `android-app/ios/`, `.github/workflows/ios.yml` | ◐ | Same Capacitor project as Android, plus Apple's tab bar, a Face ID lock, a Home Screen widget and a monthly subscription through Apple (StoreKit). Tested on a simulated iPhone only. **Not in the App Store; needs an Apple Developer account and the subscription set up there** |
 
 **On the shelf — available, would help ○** — not yet wired in:
 
@@ -81,7 +81,7 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 | Landing page | `index.html` | ✅ | header (logo + Download app + Open the app), headline, app screenshot, FAQ, JSON-LD |
 | The app | `app.html` + `support.js` | ✅ | Today / Calendar / Journal / Symptoms / More; ✦ Unlock in header + More; calendar tap → log/plan/add; Symptoms check-in (daily/weekly/monthly) uses `symptoms` + `care.symptomFreq`; own/hidden symptoms in `care.customSymptoms` + `care.hiddenSymptoms`; check-in notes save to `journal`, and Journal entries show the check-in for their date; exported from Claude Design |
 | Paywall gate | `paywall.js` | ✅ | `FREE_LIMIT=1`, SHA-256 unlock, floating unlock button, modal |
-| Offline / cache | `sw.js` | ✅ | network-first HTML/JS, cache-first images, cache `hrtdaily-v20` |
+| Offline / cache | `sw.js` | ✅ | network-first HTML/JS, cache-first images, cache `hrtdaily-v22` |
 | Data store | `localStorage['hrt-daily-v1']` | ✅ | one JSON blob on the device |
 | Blog | `blog.html` + 57 `*.html` articles | ✅ | Article + FAQ + Breadcrumb JSON-LD; FAQ data must match the visible page. Mental-health pages carry crisis lines, and the dark-thoughts page has no sales box on purpose |
 | SEO / AEO / GEO | `robots.txt`, `llms.txt`, `sitemap.xml` | ✅ | AI crawlers allowed; all pages indexed |

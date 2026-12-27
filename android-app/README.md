@@ -12,7 +12,7 @@ There is one app to maintain: change `../app.html` and the next build of each pi
 | `web/reminders.js` | Works out when treatments are due (tested by `npm test`) |
 | `web/native.js` | Sets the phone's notifications and handles the back button |
 | `android/` | The Android project |
-| `ios/` | The iPhone project. `HrtDailyPlugin.swift` holds buying through Apple and the second copy of entries |
+| `ios/` | The iPhone project. `HrtDailyPlugin.swift` holds buying through Apple and the second copy of entries, `TabsViewController.swift` the tab bar, `AppLock.swift` the Face ID lock, `Widget/` the Home Screen widget |
 | `test/device.mjs` | Runs the app on an emulator and checks it |
 
 **Build:** GitHub Actions ("Android app") builds and tests every pull request that touches the app. Open the run
@@ -38,6 +38,10 @@ with Xcode 26 or later: `npm ci && npm run sync:ios`, then open `ios/App/App.xco
   because Apple's [rule 3.1.1](https://developer.apple.com/app-store/review/guidelines/) doesn't allow them.
 - **Links:** no blog or sign-up links, because the website sells access. Outside the US, Apple doesn't allow an app to
   lead people to other ways of paying.
+- **iPhone features:** Apple's tab bar replaces the page's own, a dose logged gives a tap you can feel, More has a lock with
+  Face ID, and there is a Home Screen and Lock Screen widget with the next treatment. The app writes the next dates to a
+  shared file for the widget, without treatment names while the lock is on. Apple rejects apps that are only a repackaged
+  website ([rule 4.2](https://developer.apple.com/app-store/review/guidelines/)), so keep these working.
 - **Reminders:** an iPhone keeps 64 per app. If the list is full, the last one asks the person to open the app, which plans more.
 - **Storage:** iOS can clear a web view's storage, so a second copy of the entries is kept in a file on the phone and put
   back if needed. Both are left out of backups, because Apple doesn't allow health information in iCloud. Someone changing
@@ -47,7 +51,7 @@ with Xcode 26 or later: `npm ci && npm run sync:ios`, then open `ios/App/App.xco
 - [ ] Apple Developer account. Ask Apple whether a personal HRT tracker needs a company account (rule 5.1.1(ix)).
 - [ ] In App Store Connect: the app `com.hrtdaily.app`, and a monthly auto-renewing subscription `com.hrtdaily.app.unlimited.monthly` at $7 (Ayse's price for now)
       in a group called "HRT Daily Unlimited".
-- [ ] Signing, and a first upload to TestFlight.
+- [ ] Signing, with the App Group `group.com.hrtdaily.app` for the app and its widget (`com.hrtdaily.app.widget`), and a first upload to TestFlight.
 - [ ] `../privacy.html`: say that iPhone subscriptions are handled by Apple.
 - [ ] `hrtdaily.com/phone-app.html` live (PR #31): it is the support page and the privacy link Apple requires.
 - [ ] In App Store Connect: the paid apps agreement with bank and tax details, age rating, privacy answers ("no data collected"),
