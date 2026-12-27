@@ -48,10 +48,6 @@ jobs:
             D=$d node -e 'const fs=require("fs"),r="raw-"+process.env.D+"/";for(const t of JSON.parse(fs.readFileSync(r+"manifest.json")))for(const a of t.attachments)if(/\.png$/.test(a.exportedFileName))fs.copyFileSync(r+a.exportedFileName,"screenshots/"+process.env.D+"-"+a.suggestedHumanReadableName.replace(/_\d+_[0-9A-F-]+(?=\.png)/,""))'
           done
           ls screenshots
-      - name: TEMPORARY print screenshots
-        if: always()
-        run: |
-          for f in screenshots/*.png; do sips -Z 900 -s format jpeg -s formatOptions 45 "$f" --out /tmp/s.jpg >/dev/null; echo "IMG $(basename "$f" .png | tr ' ' _) $(base64 -i /tmp/s.jpg | tr -d '\n')"; done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
