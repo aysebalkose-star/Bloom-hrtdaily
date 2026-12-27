@@ -39,7 +39,9 @@
             <sc-if value="{{ showUnlock }}" hint-placeholder-val="{{ false }}">
               <button onClick="{{ openUnlock }}" style="border:1.5px solid oklch(47% 0.125 245);background:#FFF;color:oklch(47% 0.125 245);font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;cursor:pointer;margin-right:8px;display:inline-flex;align-items:center;gap:5px;" style-hover="background:oklch(98.2% 0.008 245);">✦ Unlock</button>
             </sc-if>
+            <sc-if value="{{ isWeb }}" hint-placeholder-val="{{ true }}">
             <a href="{{ reviewUrl }}" target="_blank" style="text-decoration:none;border:1.5px solid oklch(52% 0.14 340);background:oklch(52% 0.14 340);color:#FFF;font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;">★ Review</a>
+            </sc-if>
           </div>
           <div style="display:flex;align-items:center;gap:10px;">
             <div style="flex:1;font-family:'Newsreader',serif;font-size:26px;font-weight:700;color:oklch(26% 0.05 250);">{{ todayLabel }}</div>
@@ -100,6 +102,16 @@
             </div>
           </sc-if>
 
+          <sc-if value="{{ showRemindAsk }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ goReminders }}" style="background:#FFFFFF;border:1.5px solid oklch(91.5% 0.032 240);border-radius:22px;padding:18px 20px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;">
+              <div style="flex:1;display:flex;flex-direction:column;gap:3px;">
+                <div style="font-weight:700;font-size:17px;color:oklch(26% 0.05 250);">Want a reminder on treatment days?</div>
+                <div style="font-size:15px;color:oklch(45% 0.04 246);line-height:1.5;">Your phone can tell you when something is due.</div>
+              </div>
+              <div style="font-size:16px;color:oklch(47% 0.125 245);font-weight:700;">→</div>
+            </button>
+          </sc-if>
+
           <sc-if value="{{ showReviewAsk }}" hint-placeholder-val="{{ false }}">
             <div style="background:#FFFFFF;border:1.5px solid oklch(91.5% 0.032 240);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:11px;box-shadow:0 2px 10px rgba(30,58,84,0.05);">
               <div style="font-weight:700;font-size:17px;color:oklch(26% 0.05 250);">Enjoying HRT Daily?</div>
@@ -136,12 +148,47 @@
           <button onClick="{{ goHome }}" style="border:none;background:none;font-family:'Newsreader',serif;font-size:15px;font-weight:700;letter-spacing:0.14em;color:oklch(47% 0.125 245);text-transform:uppercase;cursor:pointer;padding:0;align-self:flex-start;">HRT Daily</button>
           <div style="display:flex;flex-direction:column;gap:5px;">
             <div style="font-family:'Newsreader',serif;font-size:26px;font-weight:700;color:oklch(26% 0.05 250);">More</div>
-            <div style="font-size:16px;color:oklch(48% 0.038 246);">Install HRT Daily, check in daily, and help others find it.</div>
+            <div style="font-size:16px;color:oklch(48% 0.038 246);">{{ moreIntro }}</div>
           </div>
           <div style="background:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 10px rgba(30,58,84,0.05);">
             <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">How it works</div>
             <div style="font-size:15px;color:oklch(48% 0.038 246);line-height:1.55;">Add what you take and how often — we'll keep track of when each dose is due. Start from a common option or add your own.</div>
           </div>
+          <sc-if value="{{ isNative }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px rgba(30,58,84,0.05);">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div style="flex:1;font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Treatment reminders</div>
+                <button onClick="{{ toggleReminders }}" role="switch" aria-checked="{{ remindersOn }}" aria-label="Treatment reminders" style="border:1.5px solid {{ remindBorder }};background:{{ remindBg }};color:{{ remindFg }};font-weight:700;font-size:15px;min-width:64px;padding:10px 16px;border-radius:99px;cursor:pointer;">{{ remindLabel }}</button>
+              </div>
+              <div style="font-size:15px;color:oklch(48% 0.038 246);line-height:1.55;">A notification on the days something is due. They are set on this phone, and nothing is sent to us.</div>
+              <sc-if value="{{ remindersBlocked }}" hint-placeholder-val="{{ false }}">
+                <div role="alert" style="font-size:15px;color:oklch(45% 0.15 25);line-height:1.55;">Notifications are turned off for HRT Daily. Turn them on in your phone's Settings, under Apps, HRT Daily, Notifications.</div>
+              </sc-if>
+              <sc-if value="{{ remindersOn }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                  <sc-for list="{{ remindItems }}" as="r" hint-placeholder-count="2">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <div style="width:9px;height:9px;border-radius:99px;background:{{ r.deep }};"></div>
+                      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;">
+                        <div style="font-size:15px;font-weight:600;color:oklch(33% 0.045 248);">{{ r.name }}</div>
+                        <div style="font-size:13px;color:oklch(48% 0.038 246);">{{ r.next }}</div>
+                      </div>
+                      <input type="time" value="{{ r.time }}" onChange="{{ r.onTime }}" aria-label="{{ r.timeLabel }}" style="border:1.5px solid oklch(90% 0.022 245);border-radius:12px;padding:10px;font-size:16px;color:oklch(33% 0.045 248);background:oklch(98.2% 0.008 245);">
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{ noMeds }}" hint-placeholder-val="{{ false }}">
+                    <div style="font-size:15px;color:oklch(48% 0.038 246);">Add a treatment first, then choose its reminder time here.</div>
+                  </sc-if>
+                  <button onClick="{{ toggleRemindNames }}" role="switch" aria-checked="{{ remindNames }}" style="border:1.5px solid oklch(90% 0.022 245);background:oklch(98.2% 0.008 245);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;">
+                    <div style="flex:1;font-size:15px;color:oklch(33% 0.045 248);line-height:1.45;">Show treatment names in the notification</div>
+                    <div style="font-size:15px;font-weight:700;color:oklch(47% 0.125 245);">{{ remindNamesLabel }}</div>
+                  </button>
+                  <div style="font-size:13px;color:oklch(48% 0.038 246);line-height:1.5;">Your phone may show a reminder a little after the time you choose, to save battery.</div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isWeb }}" hint-placeholder-val="{{ true }}">
           <button onClick="{{ toggleInstallHelp }}" style="border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;" style-hover="background:oklch(98.2% 0.008 245);">
             <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 240);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:oklch(47% 0.125 245);">↓</div>
             <div style="flex:1;font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Install this app on your device</div>
@@ -165,6 +212,7 @@
               </sc-for>
             </div>
           </sc-if>
+          </sc-if>
           <a href="./blog.html" target="_blank" style="text-decoration:none;border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;" style-hover="background:oklch(98.2% 0.008 245);">
             <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 240);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:oklch(47% 0.125 245);">✎</div>
             <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
@@ -186,11 +234,12 @@
               <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 245);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:oklch(47% 0.125 245);">✦</div>
               <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
                 <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Unlock more treatments</div>
-                <div style="font-size:13px;color:oklch(48% 0.038 246);">One-off $39 — track as many as you need</div>
+                <div style="font-size:13px;color:oklch(48% 0.038 246);">{{ unlockSub }}</div>
               </div>
               <div style="font-size:16px;color:oklch(47% 0.125 245);font-weight:700;">→</div>
             </button>
           </sc-if>
+          <sc-if value="{{ isWeb }}" hint-placeholder-val="{{ true }}">
           <a href="{{ reviewUrl }}" target="_blank" style="text-decoration:none;border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;" style-hover="background:oklch(98.2% 0.008 245);">
             <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 240);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:oklch(47% 0.125 245);">★</div>
             <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
@@ -199,6 +248,10 @@
             </div>
             <div style="font-size:16px;color:oklch(47% 0.125 245);font-weight:700;">→</div>
           </a>
+          </sc-if>
+          <sc-if value="{{ isNative }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size:14px;color:oklch(48% 0.038 246);line-height:1.6;padding:2px 4px;">HRT Daily is a personal tracking tool, not a medical device. It does not diagnose, treat, cure or prevent any condition. Always follow your prescriber's advice. <a href="./privacy.html" target="_blank">Privacy policy</a></div>
+          </sc-if>
         </div>
       </sc-if>
 
@@ -605,6 +658,7 @@ class Component extends DCLogic {
   ];
 
   componentDidMount() {
+    if (this.native) this.native.attach({ onBack: () => this.goBack(), onChange: () => this.forceUpdate() });
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); this.setState({ deferredPrompt: e }); });
     const u = new URLSearchParams(location.search), P = this.props || {};
     const q = { get: k => (P[k] != null ? String(P[k]) : u.get(k)) };
@@ -647,7 +701,19 @@ class Component extends DCLogic {
       else this.setState({ loaded: true });
     } catch (e) { this.setState({ loaded: true }); }
   }
-  save(data) { if (this.demo) return this.setState({ data }); localStorage.setItem('hrt-daily-v1', JSON.stringify(data)); this.setState({ data }); }
+  save(data) { if (this.demo) return this.setState({ data }); localStorage.setItem('hrt-daily-v1', JSON.stringify(data)); this.setState({ data }); if (this.native) this.native.sync(); }
+  // Set only inside the Android app (android-app/web/native.js). On the website this is undefined.
+  native = window.hrtdNative;
+  // Android back button: close whatever is open, else return to Today. False means "nothing to close", so the app closes.
+  goBack() {
+    const s = this.state;
+    if (s.showAdd) this.setState({ showAdd: false, editingId: null, formError: false });
+    else if (s.dayMenu) this.setState({ dayMenu: null });
+    else if (s.plannerId !== null) this.setState({ plannerId: null });
+    else if (s.view !== 'today') this.setState({ view: 'today' });
+    else return false;
+    return true;
+  }
   colorOf(med) { return this.COLORS[med.colorIdx !== undefined ? med.colorIdx : (this.METHOD_DEFAULT_COLOR[med.method] || 0)]; }
   nextColorIdx(meds) {
     const used = meds.map(m => m.colorIdx !== undefined ? m.colorIdx : (this.METHOD_DEFAULT_COLOR[m.method] || 0));
@@ -911,9 +977,31 @@ class Component extends DCLogic {
       onTap: () => this.setState({ form: Object.assign({}, form, { [key]: o.v }) })
     }));
 
+    // Reminders (Android app only)
+    const native = this.native, rem = care.reminders || {}, remindersOn = !!(native && rem.on);
+    const saveRem = patch => saveCare({ reminders: Object.assign({}, rem, patch) });
+    const remindItems = remindersOn ? data.meds.map(med => {
+      const next = native.nextFor(data, med);
+      return {
+        name: med.name, deep: this.colorOf(med).deep, time: native.timeFor(data, med), timeLabel: 'Reminder time for ' + med.name,
+        next: next ? 'Next: ' + next.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) : 'Starts once you log a dose or plan a date',
+        onTime: e => { if (e.target.value) saveRem({ times: Object.assign({}, rem.times, { [med.id]: e.target.value }) }); }
+      };
+    }) : [];
+
     const editing = this.state.editingId !== null;
     return Object.assign({
       todayLabel, navItems,
+      isNative: !!native, isWeb: !native,
+      moreIntro: native ? 'Reminders, reading and help.' : 'Install HRT Daily, check in daily, and help others find it.',
+      unlockSub: native ? 'Already bought it? Enter your code' : 'One-off $39 — track as many as you need',
+      remindersOn, remindItems, remindersBlocked: remindersOn && native.blocked,
+      remindLabel: remindersOn ? 'On' : 'Off', remindBg: remindersOn ? 'oklch(47% 0.125 245)' : '#FFF', remindFg: remindersOn ? '#FFF' : 'oklch(48% 0.038 246)', remindBorder: remindersOn ? 'oklch(47% 0.125 245)' : 'oklch(90% 0.022 245)',
+      remindNames: !!rem.names, remindNamesLabel: rem.names ? 'On' : 'Off',
+      toggleReminders: () => { if (remindersOn) saveRem({ on: false }); else native.askPermission().then(() => saveRem({ on: true })); },
+      toggleRemindNames: () => saveRem({ names: !rem.names }),
+      showRemindAsk: !!native && rem.on === undefined && data.meds.length > 0,
+      goReminders: () => { this.setState({ view: 'more' }); window.scrollTo(0, 0); },
       goHome: () => this.setState({ view: 'today' }),
       showToday: view === 'today', showCalendar: view === 'calendar', showJournal: view === 'journal', showSymptoms: view === 'symptoms', showMore: view === 'more',
       noSymFields: symFields.length === 0, symManage, addSymptom,
@@ -976,7 +1064,7 @@ class Component extends DCLogic {
           { n: '2', text: 'Go to the File menu → "Add to Dock…" (or click the Share button → Add to Dock).' },
           { n: '3', text: 'Click Add — it appears in your Dock like a real app.' } ] }
       ],
-      showReviewAsk: !this.demo && view === 'today' && data.logs.length >= 8 && !localStorage.getItem('hrtdaily.reviewed') && Date.now() - Number(localStorage.getItem('hrtdaily.reviewSnooze') || 0) > 14 * 86400000,
+      showReviewAsk: !native && !this.demo && view === 'today' && data.logs.length >= 8 && !localStorage.getItem('hrtdaily.reviewed') && Date.now() - Number(localStorage.getItem('hrtdaily.reviewSnooze') || 0) > 14 * 86400000,
       reviewUrl: this.props.reviewUrl ?? 'https://payhip.com/b/1Rwq8',
       reviewDone: () => { localStorage.setItem('hrtdaily.reviewed', '1'); this.forceUpdate(); },
       reviewLater: () => { localStorage.setItem('hrtdaily.reviewSnooze', String(Date.now())); this.forceUpdate(); },
