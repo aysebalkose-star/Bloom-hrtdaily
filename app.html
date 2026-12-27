@@ -243,6 +243,16 @@
               <div style="font-size:16px;color:oklch(47% 0.125 245);font-weight:700;">→</div>
             </button>
           </sc-if>
+          <sc-if value="{{ showManage }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ manageSub }}" style="border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;width:100%;">
+              <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 245);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:oklch(47% 0.125 245);">✦</div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
+                <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Manage your subscription</div>
+                <div style="font-size:13px;color:oklch(48% 0.038 246);">If you cancel, you keep everything you've entered</div>
+              </div>
+              <div style="font-size:16px;color:oklch(47% 0.125 245);font-weight:700;">→</div>
+            </button>
+          </sc-if>
           <sc-if value="{{ isWeb }}" hint-placeholder-val="{{ true }}">
           <a href="{{ reviewUrl }}" target="_blank" style="text-decoration:none;border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;" style-hover="background:oklch(98.2% 0.008 245);">
             <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 240);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:oklch(47% 0.125 245);">★</div>
@@ -1000,7 +1010,7 @@ class Component extends DCLogic {
       showSiteLinks: !(native && native.ios), // the website sells access, which Apple doesn't let an iPhone app link to
       lateNote: !!native && !native.ios,
       moreIntro: native ? (native.ios ? 'Reminders and help.' : 'Reminders, reading and help.') : 'Install HRT Daily, check in daily, and help others find it.',
-      unlockSub: native ? (native.ios ? 'One payment, no subscription' : 'Already bought it? Enter your code') : 'One-off $39 — track as many as you need',
+      unlockSub: native ? (native.store ? 'A monthly subscription. Cancel any time' : 'Already bought it? Enter your code') : 'One-off $39 — track as many as you need',
       remindersOn, remindItems, remindersBlocked: remindersOn && native.blocked,
       remindLabel: remindersOn ? 'On' : 'Off', remindBg: remindersOn ? 'oklch(47% 0.125 245)' : '#FFF', remindFg: remindersOn ? '#FFF' : 'oklch(48% 0.038 246)', remindBorder: remindersOn ? 'oklch(47% 0.125 245)' : 'oklch(90% 0.022 245)',
       remindNames: !!rem.names, remindNamesLabel: rem.names ? 'On' : 'Off',
@@ -1030,7 +1040,7 @@ class Component extends DCLogic {
       hasMeds: data.meds.length > 0, noMeds: this.state.loaded && data.meds.length === 0,
       medCards, journalItems, historyItems, legendItems,
       calTitle, calWeeks,
-      isPro, showUnlock: !isPro, openUnlock: () => { try { if (window.hrtdUnlock) window.hrtdUnlock(); } catch (e) {} },
+      isPro, showManage: !!(isPro && native && native.store && native.store.active()), manageSub: () => native.store.manage(), showUnlock: !isPro, openUnlock: () => { try { if (window.hrtdUnlock) window.hrtdUnlock(); } catch (e) {} },
       calWeekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(w => ({ label: w })),
       calPrev: () => this.setState({ calOffset: this.state.calOffset - 1 }),
       calNext: () => this.setState({ calOffset: this.state.calOffset + 1 }),

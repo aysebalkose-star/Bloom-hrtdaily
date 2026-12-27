@@ -1,10 +1,10 @@
 import Capacitor
 import StoreKit
 
-/// What the iPhone app adds to the web app: buying through Apple, and a second copy of the person's entries.
+/// What the iPhone app adds to the web app: the subscription through Apple, and a second copy of the person's entries.
 /// Called from web/native.js.
 class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
-    static let productID = "com.hrtdaily.app.unlimited"
+    static let productID = "com.hrtdaily.app.unlimited.monthly"
 
     let identifier = "HrtDailyPlugin"
     let jsName = "HrtDaily"
@@ -12,13 +12,14 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "product", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "buy", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "manage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepCopy", returnType: CAPPluginReturnPromise)
     ]
     private var updates: Task<Void, Never>?
 
     override func load() {
-        // Purchases approved later, made on another device, or refunded.
+        // Renewals, refunds, and purchases approved later or made on another device.
         updates = Task { [weak self] in
             for await update in Transaction.updates {
                 if case .verified(let transaction) = update { await transaction.finish() }
@@ -29,18 +30,20 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
 
     deinit { updates?.cancel() }
 
-    // MARK: - Buying
+    // MARK: - Subscription
 
     private func findProduct() async throws -> Product {
         guard let product = try await Product.products(for: [Self.productID]).first else { throw StoreKitError.notAvailableInStorefront }
         return product
     }
 
-    /// "ended" (refunded or expired) only when Apple says so. Having no record isn't proof, for example when signed out.
+    /// "ended" only when Apple has a record of an earlier subscription. No record isn't proof, for example when signed out.
     private func ownership() async -> String {
-        guard case .verified(let transaction)? = await Transaction.latest(for: Self.productID) else { return "none" }
-        let expired = transaction.expirationDate.map { $0 < Date() } ?? false // only a subscription has an end date
-        return transaction.revocationDate != nil || expired ? "ended" : "owned"
+        for await entitlement in Transaction.currentEntitlements {
+            if case .verified(let transaction) = entitlement, transaction.productID == Self.productID { return "owned" }
+        }
+        guard case .verified? = await Transaction.latest(for: Self.productID) else { return "none" }
+        return "ended"
     }
 
     @objc func product(_ call: CAPPluginCall) {
@@ -73,6 +76,16 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
                 try await AppStore.sync()
                 call.resolve(["status": await ownership()])
             } catch StoreKitError.userCancelled { call.resolve(["status": "cancelled"]) } catch { call.reject(error.localizedDescription) }
+        }
+    }
+
+    @objc func manage(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let scene = bridge?.viewController?.view.window?.windowScene else { return call.reject("No window") }
+            do {
+                try await AppStore.showManageSubscriptions(in: scene)
+                call.resolve()
+            } catch { call.reject(error.localizedDescription) }
         }
     }
 

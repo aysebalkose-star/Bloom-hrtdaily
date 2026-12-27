@@ -46,24 +46,35 @@
   };
   window.hrtdNative = native;
 
-  // Buying on iPhone goes through Apple. paywall.js draws the buttons; `owned` marks the app as unlocked.
-  if (IOS) {
-    var owned = function (r) {
+  /* The monthly subscription, through the phone's own store. The phone side is a "HrtDaily" plugin with
+     product() -> {price}, and buy(), restore(), status() -> {status}: 'owned' | 'ended' | 'none' | 'pending' | 'cancelled',
+     plus manage() and a "purchasesChanged" event. paywall.js draws the buttons. When a subscription ends, people keep
+     everything they entered and can't add more treatments. */
+  if (Phone) {
+    var state = 'none';
+    var settle = function (r) {
+      if (r.status === 'owned' || r.status === 'ended' || r.status === 'none') state = r.status;
       if (r.status === 'owned') localStorage.setItem('hrtd_pro', '1');
-      if (r.status === 'ended') localStorage.removeItem('hrtd_pro');
+      // Only when the store says it ended ('none' can mean signed out), and never for someone who unlocked with a code.
+      if (r.status === 'ended' && localStorage.getItem('hrtd_code') !== '1') localStorage.removeItem('hrtd_pro');
       return r;
     };
-    native.store = {
-      product: function () { return Phone.product(); },
-      buy: function () { return Phone.buy().then(owned); },
-      restore: function () { return Phone.restore().then(owned); }
-    };
-    // Covers a new phone, a refund, and a purchase approved later by a parent or bank.
     var check = function () {
-      Phone.status().then(owned).then(function () {
+      Phone.status().then(settle).then(function () {
         if (hooks.onChange) hooks.onChange();
-        if (native.onOwned && localStorage.getItem('hrtd_pro') === '1') native.onOwned();
-      }).catch(function (e) { console.error('Purchase check:', e); });
+        if (state === 'owned' && native.onOwned) native.onOwned();
+      }).catch(function (e) { console.error('Subscription check:', e); });
+    };
+    native.store = {
+      name: IOS ? 'the App Store' : 'Google Play',
+      account: IOS ? 'Apple account' : 'Google account',
+      terms: IOS ? 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' : 'https://hrtdaily.com/terms.html',
+      active: function () { return state === 'owned'; },
+      product: function () { return Phone.product(); },
+      buy: function () { return Phone.buy().then(settle); },
+      restore: function () { return Phone.restore().then(settle); },
+      manage: function () { Phone.manage().then(check, function (e) { console.error('Manage:', e); }); },
+      check: check
     };
     Phone.addListener('purchasesChanged', check);
     check();
@@ -79,5 +90,6 @@
     LN.removeAllDeliveredNotifications().catch(function () {});
     if (hooks.onChange) hooks.onChange();
     native.sync();
+    if (native.store) native.store.check();
   });
 })();

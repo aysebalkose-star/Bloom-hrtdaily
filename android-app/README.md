@@ -33,8 +33,9 @@ Reminders are not to-the-minute, so the app doesn't need Android's exact-alarm p
 with Xcode 26 or later: `npm ci && npm run sync:ios`, then open `ios/App/App.xcodeproj`.
 
 **What differs from Android, and why**
-- **Buying:** a one-time Apple purchase, `com.hrtdaily.app.unlimited`. Unlock codes are left out because Apple's
-  [rule 3.1.1](https://developer.apple.com/app-store/review/guidelines/) doesn't allow them.
+- **Paying:** a monthly subscription through Apple, `com.hrtdaily.app.unlimited.monthly`. The price is set in App Store
+  Connect, not in the code. When it ends, people keep their entries but can't add more treatments. Unlock codes are left out
+  because Apple's [rule 3.1.1](https://developer.apple.com/app-store/review/guidelines/) doesn't allow them.
 - **Links:** no blog or sign-up links, because the website sells access. Outside the US, Apple doesn't allow an app to
   lead people to other ways of paying.
 - **Reminders:** an iPhone keeps 64 per app. If the list is full, the last one asks the person to open the app, which plans more.
@@ -44,7 +45,8 @@ with Xcode 26 or later: `npm ci && npm run sync:ios`, then open `ios/App/App.xco
 
 **Before the App Store**
 - [ ] Apple Developer account. Ask Apple whether a personal HRT tracker needs a company account (rule 5.1.1(ix)).
-- [ ] In App Store Connect: the app `com.hrtdaily.app`, and a non-consumable purchase `com.hrtdaily.app.unlimited`.
+- [ ] In App Store Connect: the app `com.hrtdaily.app`, and a monthly auto-renewing subscription `com.hrtdaily.app.unlimited.monthly` at $7 (Ayse's price for now)
+      in a group called "HRT Daily Unlimited".
 - [ ] Signing, and a first upload to TestFlight.
-- [ ] `../privacy.html`: say that iPhone purchases are handled by Apple.
-- [ ] Try on a real iPhone: buying, restoring, reminders.
+- [ ] `../privacy.html`: say that iPhone subscriptions are handled by Apple.
+- [ ] Try on a real iPhone: subscribing, restoring, cancelling, reminders.

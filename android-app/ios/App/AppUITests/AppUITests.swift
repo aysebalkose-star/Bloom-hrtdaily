@@ -59,28 +59,39 @@ final class AppUITests: XCTestCase {
 
         // Buying
         tap("Unlock more treatments")
-        see("Get lifetime access · $39", "from the App Store")
+        see("Subscribe · $7.00 a month", "from the App Store")
         XCTAssertFalse(find("Enter your code").exists, "Apple doesn't allow unlock codes")
         shot("4-unlock")
-        tap("Get lifetime access")
-        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: find("Restore purchase"))
+        tap("Subscribe · ")
+        let gone = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: find("Restore subscription"))
         wait(for: [gone], timeout: 30)
-        see("Recent doses", "after buying")
-        XCTAssertFalse(find("Unlock", in: .button).exists, "Still locked after buying")
-        shot("5-bought")
+        see("Recent doses", "after subscribing")
+        XCTAssertFalse(find("Unlock", in: .button).exists, "Still locked after subscribing")
+        shot("5-subscribed")
 
         tap("Calendar"); sleep(1); shot("6-calendar")
         tap("Journal"); sleep(1); shot("7-journal")
         tap("Symptoms"); sleep(1); shot("8-symptoms")
 
-        // iOS clears the web view's storage: entries come back from the second copy, the purchase from Apple.
+        // iOS clears the web view's storage: entries come back from the second copy, the subscription from Apple.
         app.terminate()
         app.launchArguments = ["-clearWebStorage"]
         app.launch()
         see("Recent doses", "after the web storage was cleared", timeout: 60)
         tap("More")
         see("How it works")
-        XCTAssertFalse(find("Unlock more treatments").exists, "The purchase was lost")
+        see("Manage your subscription", "after the web storage was cleared")
+        XCTAssertFalse(find("Unlock more treatments").exists, "The subscription was lost")
         shot("9-after-storage-cleared")
+
+        // The subscription ends: entries stay, and the app offers to subscribe again.
+        app.terminate()
+        app.launchArguments = []
+        try store.expireSubscription(productIdentifier: "com.hrtdaily.app.unlimited.monthly")
+        app.launch()
+        see("Recent doses", "after the subscription ended", timeout: 60)
+        tap("More")
+        see("Unlock more treatments", "after the subscription ended")
+        shot("10-subscription-ended")
     }
 }

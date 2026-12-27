@@ -56,7 +56,7 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 | Service | Role | State |
 |---|---|---|
 | Android app | `android-app/`, `.github/workflows/android.yml` | ◐ | Capacitor shell around `app.html` with on-phone reminders; test build made by GitHub Actions. **Not on Google Play; no way to buy inside it yet** |
-| iPhone app | `android-app/ios/`, `.github/workflows/ios.yml` | ◐ | Same Capacitor project as Android, plus buying through Apple (StoreKit). Tested on a simulated iPhone only. **Not in the App Store; needs an Apple Developer account and the unlock product set up there** |
+| iPhone app | `android-app/ios/`, `.github/workflows/ios.yml` | ◐ | Same Capacitor project as Android, plus a monthly subscription through Apple (StoreKit). Tested on a simulated iPhone only. **Not in the App Store; needs an Apple Developer account and the subscription set up there** |
 
 **On the shelf — available, would help ○** — not yet wired in:
 
