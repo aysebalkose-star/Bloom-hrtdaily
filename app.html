@@ -183,7 +183,9 @@
                     <div style="flex:1;font-size:15px;color:oklch(33% 0.045 248);line-height:1.45;">Show treatment names in the notification</div>
                     <div style="font-size:15px;font-weight:700;color:oklch(47% 0.125 245);">{{ remindNamesLabel }}</div>
                   </button>
+                  <sc-if value="{{ lateNote }}" hint-placeholder-val="{{ false }}">
                   <div style="font-size:13px;color:oklch(48% 0.038 246);line-height:1.5;">Your phone may show a reminder a little after the time you choose, to save battery.</div>
+                  </sc-if>
                 </div>
               </sc-if>
             </div>
@@ -213,6 +215,7 @@
             </div>
           </sc-if>
           </sc-if>
+          <sc-if value="{{ showSiteLinks }}" hint-placeholder-val="{{ true }}">
           <a href="./blog.html" target="_blank" style="text-decoration:none;border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;" style-hover="background:oklch(98.2% 0.008 245);">
             <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 240);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:oklch(47% 0.125 245);">✎</div>
             <div style="flex:1;display:flex;flex-direction:column;gap:2px;">
@@ -229,6 +232,7 @@
             </div>
             <div style="font-size:16px;color:oklch(47% 0.125 245);font-weight:700;">→</div>
           </a>
+          </sc-if>
           <sc-if value="{{ showUnlock }}" hint-placeholder-val="{{ false }}">
             <button onClick="{{ openUnlock }}" style="border:1.5px solid oklch(90% 0.022 245);background:#FFFFFF;border-radius:20px;padding:16px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;width:100%;" style-hover="background:oklch(98.2% 0.008 245);">
               <div style="width:38px;height:38px;border-radius:12px;background:oklch(93.5% 0.03 245);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:oklch(47% 0.125 245);">✦</div>
@@ -702,7 +706,7 @@ class Component extends DCLogic {
     } catch (e) { this.setState({ loaded: true }); }
   }
   save(data) { if (this.demo) return this.setState({ data }); localStorage.setItem('hrt-daily-v1', JSON.stringify(data)); this.setState({ data }); if (this.native) this.native.sync(); }
-  // Set only inside the Android app (android-app/web/native.js). On the website this is undefined.
+  // Set only inside the Android and iPhone apps (android-app/web/native.js). On the website this is undefined.
   native = window.hrtdNative;
   // Android back button: close whatever is open, else return to Today. False means "nothing to close", so the app closes.
   goBack() {
@@ -993,8 +997,10 @@ class Component extends DCLogic {
     return Object.assign({
       todayLabel, navItems,
       isNative: !!native, isWeb: !native,
-      moreIntro: native ? 'Reminders, reading and help.' : 'Install HRT Daily, check in daily, and help others find it.',
-      unlockSub: native ? 'Already bought it? Enter your code' : 'One-off $39 — track as many as you need',
+      showSiteLinks: !(native && native.ios), // the website sells access, which Apple doesn't let an iPhone app link to
+      lateNote: !!native && !native.ios,
+      moreIntro: native ? (native.ios ? 'Reminders and help.' : 'Reminders, reading and help.') : 'Install HRT Daily, check in daily, and help others find it.',
+      unlockSub: native ? (native.ios ? 'One payment, no subscription' : 'Already bought it? Enter your code') : 'One-off $39 — track as many as you need',
       remindersOn, remindItems, remindersBlocked: remindersOn && native.blocked,
       remindLabel: remindersOn ? 'On' : 'Off', remindBg: remindersOn ? 'oklch(47% 0.125 245)' : '#FFF', remindFg: remindersOn ? '#FFF' : 'oklch(48% 0.038 246)', remindBorder: remindersOn ? 'oklch(47% 0.125 245)' : 'oklch(90% 0.022 245)',
       remindNames: !!rem.names, remindNamesLabel: rem.names ? 'On' : 'Off',

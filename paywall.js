@@ -18,7 +18,8 @@
   var _setItem = localStorage.setItem.bind(localStorage);
   var _getItem = localStorage.getItem.bind(localStorage);
   var pending = null;
-  var NATIVE = !!window.hrtdNative; // Android app: no price or outside checkout, because Google Play has its own rules for selling
+  var NATIVE = !!window.hrtdNative; // Android and iPhone apps: no price or outside checkout, because the stores have their own rules for selling
+  var STORE = NATIVE && window.hrtdNative.store; // iPhone app: buy through Apple. Apple doesn't allow unlock codes
 
   function medCount(raw) { try { var d = JSON.parse(raw); return (d && Array.isArray(d.meds)) ? d.meds.length : 0; } catch (e) { return 0; } }
 
@@ -63,33 +64,73 @@
         '<li style="margin:7px 0;">✓ <b>All on one calendar</b>, each in its own colour</li>' +
         '<li style="margin:7px 0;">✓ <b>Yours for life</b> — one payment, no subscription</li>' +
       '</ul>' +
-      (NATIVE ? '<p style="font-size:15px;color:#5A6B80;line-height:1.5;margin:0 0 18px;">Buying isn\'t available in the Android app yet. If you already have lifetime access, enter your code below.</p>' :
+      (STORE ?
+      '<button id="hrtd-buy" disabled style="width:100%;border:none;background:#3A6EA8;color:#fff;font-weight:700;font-size:17px;padding:15px;border-radius:14px;box-shadow:0 8px 22px rgba(58,110,168,0.3);cursor:pointer;">Get lifetime access</button>' +
+      '<p style="font-size:13px;color:#5A6B80;margin:10px 0 0;">One-time payment · yours for life · no subscription</p>' +
+      '<div id="hrtd-msg" role="status" style="font-size:15px;color:#33465C;line-height:1.5;margin-top:12px;"></div>' +
+      '<button id="hrtd-restore" style="width:100%;margin-top:12px;border:1.5px solid #CBDBEC;background:#fff;color:#3A6EA8;font-weight:700;font-size:16px;padding:13px;border-radius:12px;cursor:pointer;">Restore purchase</button>' :
+      NATIVE ? '<p style="font-size:15px;color:#5A6B80;line-height:1.5;margin:0 0 18px;">Buying isn\'t available in the Android app yet. If you already have lifetime access, enter your code below.</p>' :
       '<a href="' + BUY_URL + '" target="_blank" rel="noopener" style="display:block;background:#3A6EA8;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:15px;border-radius:14px;box-shadow:0 8px 22px rgba(58,110,168,0.3);">Get lifetime access · $39</a>' +
       '<p style="font-size:13px;color:#9DB0C2;margin:10px 0 18px;">One-time payment · yours for life · private &amp; offline</p>') +
-      '<div style="border-top:1px solid #DCE7F2;padding-top:16px;text-align:left;">' +
+      (STORE ? '' : '<div style="border-top:1px solid #DCE7F2;padding-top:16px;text-align:left;">' +
         '<label style="font-size:13px;font-weight:700;color:#64788C;text-transform:uppercase;letter-spacing:0.04em;">Already purchased? Enter your code</label>' +
         '<input id="hrtd-code" type="text" autocomplete="off" placeholder="Your unlock code" style="width:100%;box-sizing:border-box;margin-top:8px;padding:13px 14px;border:1.5px solid #CBDBEC;border-radius:12px;font-size:16px;color:#22364F;background:#fff;">' +
         '<div id="hrtd-err" style="color:#C2410C;font-size:13px;margin-top:8px;display:none;">That code didn\'t match — check your welcome email and try again.</div>' +
         '<button id="hrtd-unlock" style="width:100%;margin-top:12px;border:none;background:#4F9E8C;color:#fff;font-weight:700;font-size:16px;padding:14px;border-radius:12px;cursor:pointer;">Unlock</button>' +
-      '</div>' +
+      '</div>') +
       '<button id="hrtd-later" style="margin-top:16px;border:none;background:none;color:#9DB0C2;font-size:14px;font-weight:600;cursor:pointer;text-decoration:underline;">Maybe later</button>';
     ov.appendChild(card);
     document.body.appendChild(ov);
     var input = card.querySelector('#hrtd-code'), err = card.querySelector('#hrtd-err');
     function close() { var p = pending; pending = null; if (p) location.reload(); else ov.remove(); }
+    function finish() {
+      try { if (pending) _setItem(DATA_KEY, pending); } catch (e) {}
+      if (STORE && pending) window.hrtdNative.sync();
+      location.reload();
+    }
+    card.querySelector('#hrtd-later').addEventListener('click', close);
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    if (STORE) { wireStore(card, finish); return; }
     card.querySelector('#hrtd-unlock').addEventListener('click', async function () {
       var code = (input.value || '').trim().toUpperCase();
       if (!code) { input.focus(); return; }
       var ok = false; try { ok = (await sha256Hex(code)) === CODE_HASH; } catch (e) { ok = false; }
       if (ok) {
         try { _setItem(PRO_KEY, '1'); } catch (e) {}
-        try { if (pending) _setItem(DATA_KEY, pending); } catch (e) {}
-        location.reload();
+        finish();
       } else { err.style.display = 'block'; }
     });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') card.querySelector('#hrtd-unlock').click(); });
-    card.querySelector('#hrtd-later').addEventListener('click', close);
-    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+  }
+
+  /* iPhone app: Apple's price, buying and restoring. */
+  function wireStore(card, finish) {
+    var buy = card.querySelector('#hrtd-buy'), restore = card.querySelector('#hrtd-restore'), msg = card.querySelector('#hrtd-msg');
+    var OFFLINE = 'The App Store can\'t be reached. Check your connection and try again.';
+    var ready = false;
+    window.hrtdNative.onOwned = function () { if (card.isConnected) finish(); };
+    function idle(text) { msg.textContent = text || ''; buy.disabled = restore.disabled = false; buy.style.opacity = 1; }
+    function busy(text) { msg.textContent = text; buy.disabled = restore.disabled = true; buy.style.opacity = 0.6; }
+    function load() {
+      busy('');
+      return STORE.product().then(function (p) { ready = true; buy.textContent = 'Get lifetime access · ' + p.price; idle(); },
+        function () { buy.textContent = 'Try again'; idle(OFFLINE); });
+    }
+    buy.addEventListener('click', function () {
+      if (!ready) { load(); return; }
+      busy('Waiting for the App Store…');
+      STORE.buy().then(function (r) {
+        if (r.status === 'owned') finish();
+        else idle(r.status === 'pending' ? 'Your purchase is waiting for approval. The app will unlock when it goes through.' : '');
+      }, function () { idle('The purchase didn\'t go through. You can try again.'); });
+    });
+    restore.addEventListener('click', function () {
+      busy('Checking with the App Store…');
+      STORE.restore().then(function (r) {
+        if (r.status === 'owned') finish(); else idle('No purchase was found for this Apple account.');
+      }, function () { idle('Your purchase couldn\'t be checked. Try again.'); });
+    });
+    load();
   }
 
   // The persistent unlock entry now lives in the app's "More" tab (app.html),

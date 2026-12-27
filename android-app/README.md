@@ -1,8 +1,10 @@
-# HRT Daily for Android
+# HRT Daily for Android and iPhone
 
-The Android app is the website's app (`../app.html`), bundled inside a small native shell
-([Capacitor](https://capacitorjs.com)). It opens with no internet and adds reminders that run on the phone.
-There is one app to maintain: change `../app.html` and the next Android build picks it up.
+_The folder is called `android-app` because Android came first. It holds both._
+
+Both apps are the website's app (`../app.html`), bundled inside a small native shell
+([Capacitor](https://capacitorjs.com)). They open with no internet and add reminders that run on the phone.
+There is one app to maintain: change `../app.html` and the next build of each picks it up.
 
 | File | What it does |
 |---|---|
@@ -10,6 +12,7 @@ There is one app to maintain: change `../app.html` and the next Android build pi
 | `web/reminders.js` | Works out when treatments are due (tested by `npm test`) |
 | `web/native.js` | Sets the phone's notifications and handles the back button |
 | `android/` | The Android project |
+| `ios/` | The iPhone project. `HrtDailyPlugin.swift` holds buying through Apple and the second copy of entries |
 | `test/device.mjs` | Runs the app on an emulator and checks it |
 
 **Build:** GitHub Actions ("Android app") builds and tests every pull request that touches the app. Open the run
@@ -23,3 +26,25 @@ which must never be committed.
 **Privacy:** entries stay on the phone. Cloud backup is switched off; copying directly to a new phone still works.
 Notifications say only "You have something due today" unless the user chooses to show treatment names.
 Reminders are not to-the-minute, so the app doesn't need Android's exact-alarm permission.
+
+## iPhone
+
+**Build:** GitHub Actions ("iPhone app") builds it and uses it on a simulated iPhone with a pretend App Store. On a Mac
+with Xcode 26 or later: `npm ci && npm run sync:ios`, then open `ios/App/App.xcodeproj`.
+
+**What differs from Android, and why**
+- **Buying:** a one-time Apple purchase, `com.hrtdaily.app.unlimited`. Unlock codes are left out because Apple's
+  [rule 3.1.1](https://developer.apple.com/app-store/review/guidelines/) doesn't allow them.
+- **Links:** no blog or sign-up links, because the website sells access. Outside the US, Apple doesn't allow an app to
+  lead people to other ways of paying.
+- **Reminders:** an iPhone keeps 64 per app. If the list is full, the last one asks the person to open the app, which plans more.
+- **Storage:** iOS can clear a web view's storage, so a second copy of the entries is kept in a file on the phone and put
+  back if needed. Both are left out of backups, because Apple doesn't allow health information in iCloud. Someone changing
+  phones may therefore lose their entries until the app can save and load a copy.
+
+**Before the App Store**
+- [ ] Apple Developer account. Ask Apple whether a personal HRT tracker needs a company account (rule 5.1.1(ix)).
+- [ ] In App Store Connect: the app `com.hrtdaily.app`, and a non-consumable purchase `com.hrtdaily.app.unlimited`.
+- [ ] Signing, and a first upload to TestFlight.
+- [ ] `../privacy.html`: say that iPhone purchases are handled by Apple.
+- [ ] Try on a real iPhone: buying, restoring, reminders.
