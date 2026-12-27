@@ -14,9 +14,12 @@ jobs:
       fail-fast: false
       matrix:
         # The app is made for iPhone, but Apple reviews iPhone apps on iPads too (rule 2.4.1).
-        device: [iPhone, iPad]
-    runs-on: macos-26
-    timeout-minutes: 45
+        # Two kinds of machine, because GitHub sometimes runs out of one of them.
+        include:
+          - { device: iPhone, machine: macos-26-intel }
+          - { device: iPad, machine: macos-26 }
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: android-app
