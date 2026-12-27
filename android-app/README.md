@@ -13,7 +13,7 @@ There is one app to maintain: change `../app.html` and the next build of each pi
 | `web/reviews.js` | Decides when to ask for a store review (tested by `npm test`) |
 | `web/native.js` | Sets the phone's notifications and handles the back button |
 | `android/` | The Android project |
-| `ios/` | The iPhone project. `HrtDailyPlugin.swift` holds buying through Apple and the second copy of entries |
+| `ios/` | The iPhone project. `HrtDailyPlugin.swift` holds buying through Apple and the second copy of entries, `TabsViewController.swift` the tab bar, `AppLock.swift` the Face ID lock, `Widget/` the Home Screen widget |
 | `../phone-app.html` | Terms and privacy for both phone apps, with no prices or shop links |
 | `test/device.mjs` | Runs the app on an emulator and checks it |
 
@@ -63,6 +63,10 @@ with Xcode 26 or later: `npm ci && npm run sync:ios`, then open `ios/App/App.xco
 - **Paying:** a monthly subscription through Apple, `com.hrtdaily.app.unlimited.monthly`. The price is set in App Store
   Connect, not in the code. When it ends, people keep their entries but can't add more treatments. Unlock codes are left out
   because Apple's [rule 3.1.1](https://developer.apple.com/app-store/review/guidelines/) doesn't allow them.
+- **iPhone features:** Apple's tab bar replaces the page's own, a dose logged gives a tap you can feel, More has a lock with
+  Face ID, and there is a Home Screen and Lock Screen widget with the next treatment. The app writes the next dates to a
+  shared file for the widget, without treatment names while the lock is on. Apple rejects apps that are only a repackaged
+  website ([rule 4.2](https://developer.apple.com/app-store/review/guidelines/)), so keep these working.
 - **Reminders:** an iPhone keeps 64 per app. If the list is full, the last one asks the person to open the app, which plans more.
 - **Storage:** iOS can clear a web view's storage, so a second copy of the entries is kept in a file on the phone and put
   back if needed. Both are left out of backups, because Apple doesn't allow health information in iCloud. Someone changing
@@ -72,7 +76,7 @@ with Xcode 26 or later: `npm ci && npm run sync:ios`, then open `ios/App/App.xco
 - [ ] Apple Developer account. Ask Apple whether a personal HRT tracker needs a company account (rule 5.1.1(ix)).
 - [ ] In App Store Connect: the app `com.hrtdaily.app`, and a monthly auto-renewing subscription `com.hrtdaily.app.unlimited.monthly` at $7 (Ayse's price for now)
       in a group called "HRT Daily Unlimited".
-- [ ] Signing, and a first upload to TestFlight.
+- [ ] Signing, with the App Group `group.com.hrtdaily.app` for the app and its widget (`com.hrtdaily.app.widget`), and a first upload to TestFlight.
 - [ ] `hrtdaily.com/phone-app.html` live (PR #31): it is the support page and the privacy link Apple requires.
 - [ ] In App Store Connect: the paid apps agreement with bank and tax details, age rating, privacy answers ("no data collected"),
       "not a regulated medical device" (required for new Health & Fitness apps), and EU trader status (shows an address, phone and email).

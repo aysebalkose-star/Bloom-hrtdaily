@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 process.env.TZ = 'Europe/London';
-const { build, datesFor, dayKey } = require('../web/reminders.js');
+const { build, datesFor, dayKey, nextDay } = require('../web/reminders.js');
 
 const now = new Date('2026-03-10T08:00:00');
 const ts = s => new Date(s).getTime();
@@ -68,4 +68,12 @@ test('iPhone: keeps the soonest 64 and the last one says to open the app', () =>
   const planned = build(make({ planned: ['2026-03-12', '2026-03-15'] }, ['2026-03-09T08:00']), now, 64);
   assert.equal(planned.length, 2);
   assert.ok(planned.every(n => !/Open HRT/.test(n.body)));
+});
+test('widget: next day is planned, counted from the last dose, or overdue', () => {
+  const at = data => nextDay(data, data.meds[0], now);
+  assert.equal(at(make({ interval: 3.5 }, ['2026-03-10T07:00'])), '2026-03-13');
+  assert.equal(at(make({ interval: 1 }, ['2026-03-05T09:00'])), '2026-03-06');
+  assert.equal(at(make({ planned: ['2026-03-10', '2026-03-15'] }, ['2026-03-09T08:00'])), '2026-03-10');
+  assert.equal(at(make({ planned: ['2026-03-10', '2026-03-15'] }, ['2026-03-10T07:00'])), '2026-03-15');
+  assert.equal(at(make({ interval: 1 }, [])), null);
 });

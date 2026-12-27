@@ -60,6 +60,17 @@
     return out;
   }
 
+  /* The day a treatment is due next, as on the Today screen: the next planned date, else counted from the last dose.
+     Can be in the past, when it's overdue. */
+  function nextDay(data, med, now) {
+    var today = dayKey(now), last = null;
+    (data.logs || []).forEach(function (l) { if (l.medId === med.id && (last === null || l.ts > last)) last = l.ts; });
+    var doneToday = last !== null && dayKey(new Date(last)) === today;
+    var planned = (med.planned || []).filter(function (k) { return k > today || (k === today && !doneToday); }).sort();
+    if (planned.length) return planned[0];
+    return last !== null && med.interval > 0 ? dayKey(addInterval(last, med.interval)) : null;
+  }
+
   /* Everything to schedule. Treatments due at the same moment share one notification.
      iPhones keep only 64 notifications, so there `limit` is 64: the soonest ones are kept, and if
      the list is full the last one asks the person to open the app, which plans the next batch. */
@@ -79,5 +90,5 @@
     return out;
   }
 
-  return { build: build, datesFor: datesFor, timeFor: timeFor, dayKey: dayKey };
+  return { build: build, datesFor: datesFor, nextDay: nextDay, timeFor: timeFor, dayKey: dayKey };
 });

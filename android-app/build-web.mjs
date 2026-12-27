@@ -59,11 +59,10 @@ html = html.replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link
 swap("<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));</script>", '');
 swap('<link rel="manifest" href="./manifest.webmanifest">', '');
 if (ios) {
-  swap('padding:28px 22px 100px 22px;', 'padding:calc(28px + env(safe-area-inset-top)) 22px calc(100px + env(safe-area-inset-bottom)) 22px;');
-  swap('padding-top:10px;padding-bottom:14px;', 'padding-top:10px;padding-bottom:max(14px, env(safe-area-inset-bottom));');
+  swap('padding:28px 22px 100px 22px;', 'padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom)) 22px;');
   html = html.replaceAll('padding:26px 22px 34px 22px;', 'padding:26px 22px calc(34px + env(safe-area-inset-bottom)) 22px;');
-  // Keeps scrolled text from showing behind the clock.
-  swap("  *{box-sizing:border-box;", "  body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:oklch(98.6% 0.007 245);z-index:30;}\n  *{box-sizing:border-box;");
+  // Keeps scrolled text from showing behind the clock, and buttons from being selected like text on a web page.
+  swap("  *{box-sizing:border-box;", "  body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:oklch(98.6% 0.007 245);z-index:30;}\n  body{-webkit-user-select:none;-webkit-touch-callout:none;} input,textarea{-webkit-user-select:text;}\n  *{box-sizing:border-box;");
 } else swap(', viewport-fit=cover', '');
 for (const page of ['blog', 'notify']) swap(`href="./${page}.html"`, `href="https://hrtdaily.com/${page}.html"`); // hidden in the phone apps
 // A page with no prices or shop links: the stores don't let an app lead people to another way of paying.

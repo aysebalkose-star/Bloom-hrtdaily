@@ -26,10 +26,25 @@ final class AppUITests: XCTestCase {
         return element
     }
 
-    func tap(_ label: String) {
-        let element = find(label, in: .button)
+    /// Apple's tab bar at the bottom.
+    func openTab(_ name: String) {
+        let button = app.tabBars.buttons[name]
+        if !button.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No tab \"\(name)\"") }
+        button.tap()
+        sleep(1)
+    }
+
+    func tap(_ label: String, in type: XCUIElement.ElementType = .button) {
+        let element = find(label, in: type)
         if !element.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No button \"\(label)\"") }
-        for _ in 0..<6 where !element.isHittable { app.swipeUp() }
+        // The page scrolls behind the tab bar, so bring the button out from under it first.
+        let bar = app.tabBars.firstMatch
+        // On an iPad the app sits in a smaller window, so drag on the page itself, in short steps.
+        let page = app.webViews.firstMatch
+        for _ in 0..<10 where !element.isHittable || (bar.exists && bar.isHittable && element.frame.maxY > bar.frame.minY) {
+            page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+                .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
+        }
         element.tap()
     }
 
@@ -50,7 +65,7 @@ final class AppUITests: XCTestCase {
 
         // Reminders
         tap("Want a reminder")
-        find("Treatment reminders", in: .switch).tap()
+        tap("Treatment reminders", in: .switch)
         let allow = springboard.buttons["Allow"]
         XCTAssert(allow.waitForExistence(timeout: 20), "iPhone never asked to allow notifications")
         allow.tap()
@@ -60,7 +75,7 @@ final class AppUITests: XCTestCase {
 
         // Buying
         tap("Unlock more treatments")
-        see("Subscribe · $7.00 a month", "from the App Store")
+        see("Subscribe · $7.00 a month", "from the App Store", timeout: 60)
         XCTAssertFalse(find("Enter your code").exists, "Apple doesn't allow unlock codes")
         shot("4-unlock")
         tap("Subscribe · ")
@@ -70,16 +85,42 @@ final class AppUITests: XCTestCase {
         XCTAssertFalse(find("Unlock", in: .button).exists, "Still locked after subscribing")
         shot("5-subscribed")
 
-        tap("Calendar"); sleep(1); shot("6-calendar")
-        tap("Journal"); sleep(1); shot("7-journal")
-        tap("Symptoms"); sleep(1); shot("8-symptoms")
+        openTab("Calendar"); see("Coming up"); shot("6-calendar")
+        openTab("Journal"); see("Save entry"); shot("7-journal")
+        openTab("Symptoms"); see("Hot flushes"); shot("8-symptoms")
+
+        // A sheet takes the tab bar's place
+        openTab("Today")
+        tap("+ Add")
+        see("Back to Today")
+        XCTAssertFalse(app.tabBars.buttons["Journal"].isHittable, "The tab bar covers the sheet")
+        shot("8b-sheet")
+        tap("Back to Today")
+        openTab("Today")
+
+        // The lock. The computer running the test keeps showing the simulated phone a matching face.
+        openTab("More")
+        tap("Lock with", in: .switch)
+        let allowFace = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK'}")).firstMatch
+        if allowFace.waitForExistence(timeout: 8) { allowFace.tap() }
+        let on = find("Lock with", in: .switch)
+        let locked = expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: on)
+        wait(for: [locked], timeout: 30)
+        shot("8c-lock-on")
+        app.terminate()
+        app.launchArguments = ["-faceIDFails"]
+        app.launch()
+        XCTAssert(app.staticTexts["HRT Daily is locked"].waitForExistence(timeout: 30), "Opened without asking")
+        sleep(3)
+        XCTAssertFalse(find("Recent doses").exists, "Entries can be reached behind the lock")
+        shot("8d-locked")
 
         // iOS clears the web view's storage: entries come back from the second copy, the subscription from Apple.
         app.terminate()
         app.launchArguments = ["-clearWebStorage"]
         app.launch()
         see("Recent doses", "after the web storage was cleared", timeout: 60)
-        tap("More")
+        openTab("More")
         see("How it works")
         see("hello@hrtdaily.com", "so people can reach us")
         see("Check with your doctor")
@@ -93,8 +134,54 @@ final class AppUITests: XCTestCase {
         try store.expireSubscription(productIdentifier: "com.hrtdaily.app.unlimited.monthly")
         app.launch()
         see("Recent doses", "after the subscription ended", timeout: 60)
-        tap("More")
+        openTab("More")
         see("Unlock more treatments", "after the subscription ended")
         shot("10-subscription-ended")
+
+        tap("Lock with", in: .switch)
+        let off = expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: find("Lock with", in: .switch))
+        wait(for: [off], timeout: 30)
+    }
+
+    /// Adds the widget the way a person does, and looks at it. Runs after testEverydayUse, which leaves a dose logged.
+    func testWidget() throws {
+        app.launch()
+        openTab("Today")
+        if !find("Recent doses").waitForExistence(timeout: 5) {
+            tap("Estradiol patch")
+            tap("New patch")
+            see("Recent doses")
+        }
+        sleep(2)
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 2.5)
+        sleep(2)
+        shot("widget-1-edit-home")
+        press("Edit")
+        press("Add Widget")
+        let search = springboard.searchFields.firstMatch
+        XCTAssert(search.waitForExistence(timeout: 20), "No widget list")
+        search.tap()
+        search.typeText("HRT")
+        sleep(2)
+        shot("widget-2-list")
+        springboard.cells.matching(NSPredicate(format: "label CONTAINS 'HRT Daily'")).firstMatch.tap()
+        sleep(3)
+        shot("widget-3-preview")
+        springboard.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch.tap()
+        sleep(3)
+        press("Done")
+        sleep(3)
+        shot("widget-4-home")
+        let widget = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Next treatment'")).firstMatch
+        XCTAssert(widget.waitForExistence(timeout: 20), "The widget isn't on the Home Screen")
+    }
+
+    private func press(_ label: String) {
+        let button = springboard.buttons[label].firstMatch
+        if !button.waitForExistence(timeout: 15) { shot("failed"); XCTFail("Home Screen has no \"\(label)\""); return }
+        button.tap()
+        sleep(1)
     }
 }

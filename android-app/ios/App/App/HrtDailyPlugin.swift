@@ -1,7 +1,9 @@
 import Capacitor
 import StoreKit
+import WidgetKit
 
-/// What the iPhone app adds to the web app: the subscription through Apple, and a second copy of the person's entries.
+/// What the iPhone app adds to the web app: the subscription through Apple, a second copy of the person's entries,
+/// Apple's tab bar, the lock and the Home Screen widget.
 /// Called from web/native.js.
 class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
     static let productID = "com.hrtdaily.app.unlimited.monthly"
@@ -14,8 +16,15 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "manage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "keepCopy", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "keepCopy", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keepWidget", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "showTab", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "tapFeedback", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "askForReview", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "lockInfo", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setLock", returnType: CAPPluginReturnPromise)
     ]
+    weak var tabs: TabsViewController?
     private var updates: Task<Void, Never>?
 
     override func load() {
@@ -93,6 +102,61 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
         Task { call.resolve(["status": await ownership()]) }
     }
 
+    // MARK: - Tab bar, lock and widget
+
+    @objc func showTab(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [self] in
+            tabs?.show(call.getString("tab") ?? "", hidden: call.getBool("hidden") ?? false)
+            call.resolve()
+        }
+    }
+
+    @objc func tapFeedback(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            call.resolve()
+        }
+    }
+
+    /// Apple's own review prompt. Apple decides whether to show it, at most three times a year.
+    @objc func askForReview(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            if let scene = bridge?.viewController?.view.window?.windowScene { AppStore.requestReview(in: scene) }
+            call.resolve()
+        }
+    }
+
+    @objc func lockInfo(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            guard let name = AppLock.shared.name else { return call.resolve([:]) }
+            call.resolve(["name": name, "on": AppLock.shared.isOn])
+        }
+    }
+
+    @objc func setLock(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? false
+        Task { @MainActor in
+            await AppLock.shared.set(on)
+            lockInfo(call)
+        }
+    }
+
+    @objc func keepWidget(_ call: CAPPluginCall) {
+        let locked = AppLock.isOn
+        let list = (call.getArray("treatments") ?? []).compactMap { item -> NextTreatment? in
+            guard let item = item as? JSObject, let date = item["date"] as? String else { return nil }
+            let color = (item["color"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.doubleValue }
+            return NextTreatment(name: locked ? "" : item["name"] as? String ?? "", date: date, color: color)
+        }
+        do {
+            if list != NextTreatment.load() {
+                try NextTreatment.save(list)
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+            call.resolve()
+        } catch { call.reject(error.localizedDescription) }
+    }
+
     // MARK: - Second copy of the entries
 
     private static let folder = URL.applicationSupportDirectory.appending(path: "Entries", directoryHint: .isDirectory)
@@ -127,8 +191,10 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
 }
 
 class HrtDailyViewController: CAPBridgeViewController {
+    let plugin = HrtDailyPlugin()
+
     override func capacitorDidLoad() {
-        bridge?.registerPluginInstance(HrtDailyPlugin())
+        bridge?.registerPluginInstance(plugin)
         #if DEBUG
         // Used by the automatic test: pretend iOS cleared the web view's storage.
         if ProcessInfo.processInfo.arguments.contains("-clearWebStorage") {
