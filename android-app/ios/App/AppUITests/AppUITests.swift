@@ -39,7 +39,12 @@ final class AppUITests: XCTestCase {
         if !element.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No button \"\(label)\"") }
         // The page scrolls behind the tab bar, so bring the button out from under it first.
         let bar = app.tabBars.firstMatch
-        for _ in 0..<6 where !element.isHittable || (bar.exists && bar.isHittable && element.frame.maxY > bar.frame.minY) { app.swipeUp() }
+        // On an iPad the app sits in a smaller window, so drag on the page itself, in short steps.
+        let page = app.webViews.firstMatch
+        for _ in 0..<10 where !element.isHittable || (bar.exists && bar.isHittable && element.frame.maxY > bar.frame.minY) {
+            page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+                .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
+        }
         element.tap()
     }
 
