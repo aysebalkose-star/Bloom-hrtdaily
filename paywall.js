@@ -67,8 +67,9 @@
         '<li style="margin:7px 0;">✓ <b>Yours for life</b> — one payment, no subscription</li>') +
       '</ul>' +
       (STORE ?
+      '<p style="font-size:16px;font-weight:700;color:#22364F;margin:0 0 10px;">HRT Daily Unlimited, monthly subscription</p>' +
       '<button id="hrtd-buy" disabled style="width:100%;border:none;background:#3A6EA8;color:#fff;font-weight:700;font-size:17px;padding:15px;border-radius:14px;box-shadow:0 8px 22px rgba(58,110,168,0.3);cursor:pointer;">Subscribe</button>' +
-      '<p style="font-size:13px;color:#5A6B80;line-height:1.5;margin:10px 0 0;">HRT Daily Unlimited renews every month until you cancel. You can cancel in the subscriptions list of your ' + STORE.account + ', at least a day before it renews. <a href="' + STORE.terms + '" target="_blank">Terms of use</a> · <a href="https://hrtdaily.com/privacy.html" target="_blank">Privacy policy</a></p>' +
+      '<p style="font-size:13px;color:#5A6B80;line-height:1.5;margin:10px 0 0;">It renews every month until you cancel. You can cancel in the subscriptions list of your ' + STORE.account + ', at least a day before it renews. <a href="' + STORE.terms + '" target="_blank">Terms of use</a> · <a href="https://hrtdaily.com/privacy.html" target="_blank">Privacy policy</a></p>' +
       '<div id="hrtd-msg" role="status" style="font-size:15px;color:#33465C;line-height:1.5;margin-top:12px;"></div>' +
       '<button id="hrtd-restore" style="width:100%;margin-top:12px;border:1.5px solid #CBDBEC;background:#fff;color:#3A6EA8;font-weight:700;font-size:16px;padding:13px;border-radius:12px;cursor:pointer;">Restore subscription</button>' :
       NATIVE ? '<p style="font-size:15px;color:#5A6B80;line-height:1.5;margin:0 0 18px;">Buying isn\'t available in the Android app yet. If you already have lifetime access, enter your code below.</p>' :

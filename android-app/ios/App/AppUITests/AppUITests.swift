@@ -41,6 +41,7 @@ final class AppUITests: XCTestCase {
 
         app.launch()
         see("Estradiol patch", "on first open", timeout: 60)
+        sleep(2)
         shot("1-first-open")
         tap("Estradiol patch")
         tap("New patch")
@@ -80,6 +81,8 @@ final class AppUITests: XCTestCase {
         see("Recent doses", "after the web storage was cleared", timeout: 60)
         tap("More")
         see("How it works")
+        see("hello@hrtdaily.com", "so people can reach us")
+        see("Check with your doctor")
         see("Manage your subscription", "after the web storage was cleared")
         XCTAssertFalse(find("Unlock more treatments").exists, "The subscription was lost")
         shot("9-after-storage-cleared")
