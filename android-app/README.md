@@ -65,4 +65,8 @@ with Xcode 26 or later: `npm ci && npm run sync:ios`, then open `ios/App/App.xco
 - [ ] In App Store Connect: the app `com.hrtdaily.app`, and a monthly auto-renewing subscription `com.hrtdaily.app.unlimited.monthly` at $7 (Ayse's price for now)
       in a group called "HRT Daily Unlimited".
 - [ ] Signing, and a first upload to TestFlight.
+- [ ] `hrtdaily.com/phone-app.html` live (PR #31): it is the support page and the privacy link Apple requires.
+- [ ] In App Store Connect: the paid apps agreement with bank and tax details, age rating, privacy answers ("no data collected"),
+      "not a regulated medical device" (required for new Health & Fitness apps), and EU trader status (shows an address, phone and email).
+- [ ] Listing text, review notes and screenshots (one iPhone size is enough, the app isn't made for iPad).
 - [ ] Try on a real iPhone: subscribing, restoring, cancelling, reminders.

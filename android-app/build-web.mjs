@@ -71,5 +71,11 @@ swap('href="./privacy.html"', 'href="https://hrtdaily.com/phone-app.html#privacy
 
 const leftover = html.match(/(src|href)="\.\/[^"]+\.html"|fonts\.googleapis|serviceWorker/);
 if (leftover) throw new Error(`Website-only code is still in the phone app: ${leftover[0]}`);
+// The website's checkout isn't used in the iPhone app, and Apple doesn't want apps leading people to one.
+if (ios) {
+  const checkout = /https:\/\/payhip\.com\/[\w/]+/g;
+  html = html.replace(checkout, '');
+  writeFileSync(join(out, 'paywall.js'), readFileSync(join(out, 'paywall.js'), 'utf8').replace(checkout, ''));
+}
 writeFileSync(join(out, 'index.html'), html);
 console.log('Built www/ from app.html');
