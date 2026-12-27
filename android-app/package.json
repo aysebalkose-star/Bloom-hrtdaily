@@ -6,7 +6,7 @@
   "scripts": {
     "build:web": "node build-web.mjs",
     "sync": "node build-web.mjs && cap sync android",
-    "test": "node --test"
+    "test": "node --test test/reminders.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
