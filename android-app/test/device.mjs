@@ -47,6 +47,7 @@ await p.getByRole('button', { name: 'Unlock more treatments' }).click();
 await p.getByRole('button', { name: 'Subscribe · $7.00 a month' }).waitFor();
 await sleep(500); shot('4-unlock');
 assert.equal(await p.getByText('$39').count(), 0, 'no outside price in the Android app');
+assert.equal(await p.locator('#hrtd-code').count(), 0, 'no website codes in the Android app');
 sh('input keyevent BACK'); await sleep(800);
 assert.equal(await p.locator('#hrtd-paywall').count(), 0, 'back closes the unlock box');
 sh('input keyevent BACK'); await sleep(800);
@@ -79,6 +80,20 @@ console.log('ok: an ended subscription keeps entries and stops new treatments');
 sh('input keyevent BACK'); await sleep(2500);
 await p.getByRole('button', { name: 'Calendar' }).click(); await sleep(500); shot('5-calendar');
 await p.getByRole('button', { name: 'Symptoms' }).click(); await sleep(500); shot('6-symptoms');
+
+// The review request: not on a first day, but after two weeks and ten logged treatments. The app is restarted to load the made-up history.
+assert.equal(await p.evaluate(() => localStorage.getItem('hrtd_review_asked')), null, 'no review request on the first day');
+await p.evaluate(() => {
+  const d = JSON.parse(localStorage.getItem('hrt-daily-v1')), id = d.meds[0].id;
+  for (let i = 1; i <= 10; i++) d.logs.unshift({ id: i, medId: id, ts: Date.now() - i * 2 * 86400000 });
+  localStorage.setItem('hrt-daily-v1', JSON.stringify(d)); location.reload();
+});
+await p.getByRole('button', { name: 'New patch' }).first().click();
+await until('the review request', () => /review request can appear/.test(sh('uiautomator dump /sdcard/u.xml; cat /sdcard/u.xml')), 20);
+shot('6b-review'); await until('closing it', () => tap('CLOSE') || tap('Close'), 10);
+await p.getByRole('button', { name: 'New patch' }).first().click(); await sleep(3000);
+assert.ok(!/review request can appear/.test(sh('uiautomator dump /sdcard/u.xml; cat /sdcard/u.xml')), 'asks once, not every time');
+console.log('ok: asks for a review once');
 
 adb('reboot'); await sleep(5000); adb('wait-for-device');
 await until('phone restarted', () => sh('getprop sys.boot_completed').trim() === '1', 150);

@@ -17,6 +17,8 @@ import com.android.billingclient.api.ProductDetails;
 import com.android.billingclient.api.Purchase;
 import com.android.billingclient.api.QueryProductDetailsParams;
 import com.android.billingclient.api.QueryPurchasesParams;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -86,6 +88,14 @@ class PlayStore implements Store {
     public void manage(Activity activity) {
         Uri page = Uri.parse("https://play.google.com/store/account/subscriptions?sku=" + PRODUCT_ID + "&package=" + activity.getPackageName());
         activity.startActivity(new Intent(Intent.ACTION_VIEW, page));
+    }
+
+    @Override
+    public void askForReview(Activity activity) {
+        ReviewManager reviews = ReviewManagerFactory.create(activity);
+        reviews.requestReviewFlow().addOnCompleteListener(request -> {
+            if (request.isSuccessful() && !activity.isFinishing()) reviews.launchReviewFlow(activity, request.getResult());
+        });
     }
 
     private void onPurchasesUpdated(BillingResult result, List<Purchase> purchases) {

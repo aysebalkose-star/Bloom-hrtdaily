@@ -6,7 +6,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
-/** The buying part of web/native.js. Same calls as ios/App/App/HrtDailyPlugin.swift. */
+/** Buying and review requests for web/native.js. Same calls as ios/App/App/HrtDailyPlugin.swift. */
 @CapacitorPlugin(name = "HrtDaily")
 public class HrtDailyPlugin extends Plugin {
 
@@ -51,6 +51,15 @@ public class HrtDailyPlugin extends Plugin {
     public void manage(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             store.manage(getActivity());
+            call.resolve();
+        });
+    }
+
+    /** web/reviews.js decides when to call this. */
+    @PluginMethod
+    public void askForReview(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            store.askForReview(getActivity());
             call.resolve();
         });
     }

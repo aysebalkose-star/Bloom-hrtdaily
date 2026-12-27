@@ -20,7 +20,7 @@
   var pending = null;
   var NATIVE = !!window.hrtdNative; // Android and iPhone apps: no price or outside checkout, because the stores have their own rules for selling
   var STORE = NATIVE && window.hrtdNative.store; // phone apps: a monthly subscription through the phone's own store
-  var CODES = !(NATIVE && window.hrtdNative.ios); // Apple doesn't allow unlock codes
+  var CODES = !NATIVE; // Apple doesn't allow unlock codes, and Google's rules don't clearly allow them
 
   function medCount(raw) { try { var d = JSON.parse(raw); return (d && Array.isArray(d.meds)) ? d.meds.length : 0; } catch (e) { return 0; } }
 

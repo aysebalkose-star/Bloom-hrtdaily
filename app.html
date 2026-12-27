@@ -672,7 +672,8 @@ class Component extends DCLogic {
   ];
 
   componentDidMount() {
-    if (this.native) this.native.attach({ onBack: () => this.goBack(), onChange: () => this.forceUpdate() });
+    if (this.native) this.native.attach({ onBack: () => this.goBack(), onChange: () => this.forceUpdate(),
+      sheetOpen: () => !!(this.state.showAdd || this.state.dayMenu || this.state.plannerId !== null) });
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); this.setState({ deferredPrompt: e }); });
     const u = new URLSearchParams(location.search), P = this.props || {};
     const q = { get: k => (P[k] != null ? String(P[k]) : u.get(k)) };

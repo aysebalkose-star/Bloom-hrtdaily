@@ -20,4 +20,7 @@ interface Store {
 
     /** Opens the page where the person can cancel. */
     void manage(Activity activity);
+
+    /** Shows the store's own review prompt. The store decides whether it really appears, and never says. */
+    void askForReview(Activity activity);
 }

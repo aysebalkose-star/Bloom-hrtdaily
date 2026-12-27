@@ -10,6 +10,7 @@ There is one app to maintain: change `../app.html` and the next build of each pi
 |---|---|
 | `build-web.mjs` | Copies `app.html` into `www/`, with React and fonts bundled and website-only parts removed |
 | `web/reminders.js` | Works out when treatments are due (tested by `npm test`) |
+| `web/reviews.js` | Decides when to ask for a store review (tested by `npm test`) |
 | `web/native.js` | Sets the phone's notifications and handles the back button |
 | `android/` | The Android project |
 | `ios/` | The iPhone project. `HrtDailyPlugin.swift` holds buying through Apple and the second copy of entries |
@@ -36,15 +37,22 @@ it needs no new app version. When it ends, people keep their entries but can't a
 inside published apps, so the test app uses a pretend store and never takes money. **The real purchase has not been tried
 yet**; that needs a Play Console account.
 
+**Reviews:** `web/reviews.js` decides when to ask, `web/native.js` asks just after a treatment is logged, and the store shows its
+own prompt or nothing at all. At the earliest after two weeks and ten logged treatments, at most every 122 days, never within
+a few days of a hardest-level symptom. Don't add a question first, a reward, or a button that opens the prompt: Google
+[doesn't allow](https://developer.android.com/guide/playcore/in-app-review) it.
+
 **Before Google Play**
 - [ ] Google Play developer account. Ask Google whether a personal HRT tracker needs an Organization account.
 - [ ] A private signing key, and the app `com.hrtdaily.app` uploaded to internal testing.
 - [ ] In Play Console, *Monetize with Play > Subscriptions*: product ID `com.hrtdaily.app.unlimited.monthly`, name "HRT Daily
       Unlimited", one auto-renewing monthly base plan at $7 (Ayse's price for now). Activate it.
 - [ ] Add your own Google account as a licence tester, then try subscribing, cancelling and restoring with no real charge.
-- [ ] Unlock codes from the website still work on Android. Google's
-      [payments page](https://support.google.com/googleplay/android-developer/answer/10281818) doesn't say whether an app that also
-      sells a subscription may accept them. Ask Google, and remove the code box if they say no.
+- [ ] Store listing, data safety, health declaration and the rest: see "Android app: ready for Google Play?" in the project.
+
+**Unlock codes from the website don't work in the phone apps.** Apple forbids them. Google requires its own billing for paid
+features, and its [payments policy](https://support.google.com/googleplay/android-developer/answer/9858738) doesn't say codes are
+allowed, so the box was taken out to avoid a rejection. To bring it back on Android if Google says yes, change `CODES` in `../paywall.js`.
 
 ## iPhone
 

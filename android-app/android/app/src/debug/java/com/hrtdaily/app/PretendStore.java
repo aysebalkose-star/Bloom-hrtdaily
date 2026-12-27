@@ -52,4 +52,13 @@ class PretendStore implements Store {
             .setNegativeButton("Keep it", null)
             .show();
     }
+
+    @Override
+    public void askForReview(Activity activity) {
+        new AlertDialog.Builder(activity)
+            .setTitle("Pretend Google Play")
+            .setMessage("In the real app, Google's review request can appear here.")
+            .setPositiveButton("Close", null)
+            .show();
+    }
 }

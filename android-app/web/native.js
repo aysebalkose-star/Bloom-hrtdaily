@@ -25,12 +25,28 @@
     }) });
   }
 
+  /* Just after a treatment is logged, now and then: the store's own review prompt. reviews.js decides when.
+     No question of our own first and no "rate us" button, because Google doesn't allow the prompt to be used that way. */
+  var logCount = (read().logs || []).length;
+  function maybeAskForReview() {
+    var count = (read().logs || []).length, justLogged = count > logCount;
+    logCount = count;
+    if (!justLogged) return;
+    setTimeout(function () {
+      if (document.hidden || document.getElementById('hrtd-paywall') || (hooks.sheetOpen && hooks.sheetOpen())) return;
+      if (!window.hrtdReviews.goodTime(read(), Number(localStorage.getItem('hrtd_review_asked')), new Date())) return;
+      localStorage.setItem('hrtd_review_asked', String(Date.now()));
+      Phone.askForReview().catch(function (e) { console.warn('Review:', e); });
+    }, 2000);
+  }
+
   var native = {
     blocked: false,
     ios: IOS,
     attach: function (h) { hooks = h; native.sync(); },
     // Several saves in a row become one update, and updates never overlap.
     sync: function () {
+      maybeAskForReview();
       // iPhones can clear a web view's storage when space is low, so keep a second copy in a normal file.
       var raw = IOS && localStorage.getItem('hrt-daily-v1');
       if (raw) Phone.keepCopy({ data: raw }).catch(function (e) { console.error('Copy:', e); });
