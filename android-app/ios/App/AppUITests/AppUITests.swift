@@ -43,9 +43,24 @@ final class AppUITests: XCTestCase {
         let page = app.webViews.firstMatch
         for _ in 0..<10 where !element.isHittable || (bar.exists && bar.isHittable && element.frame.maxY > bar.frame.minY) {
             page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-                .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
+                .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)),
+                       withVelocity: .default, thenHoldForDuration: 0.3) // the hold stops the page gliding under the tap
         }
         element.tap()
+    }
+
+    /// Taps the lock switch, then answers the Face ID permission question whenever it comes. Slow machines can take a while.
+    func turnLock(on: Bool) {
+        tap("Lock with", in: .switch)
+        let allow = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK'}")).firstMatch
+        let deadline = Date().addingTimeInterval(90)
+        while Date() < deadline {
+            if find("Lock with", in: .switch).value as? String == (on ? "1" : "0") { return }
+            if allow.exists { allow.tap() }
+            sleep(1)
+        }
+        shot("failed")
+        XCTFail("The lock never turned \(on ? "on" : "off"). On screen: \(springboard.alerts.firstMatch.exists ? springboard.alerts.firstMatch.label : "no alert")")
     }
 
     func testEverydayUse() throws {
@@ -100,12 +115,7 @@ final class AppUITests: XCTestCase {
 
         // The lock. The computer running the test keeps showing the simulated phone a matching face.
         openTab("More")
-        tap("Lock with", in: .switch)
-        let allowFace = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK'}")).firstMatch
-        if allowFace.waitForExistence(timeout: 8) { allowFace.tap() }
-        let on = find("Lock with", in: .switch)
-        let locked = expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: on)
-        wait(for: [locked], timeout: 30)
+        turnLock(on: true)
         shot("8c-lock-on")
         app.terminate()
         app.launchArguments = ["-faceIDFails"]
@@ -138,9 +148,7 @@ final class AppUITests: XCTestCase {
         see("Unlock more treatments", "after the subscription ended")
         shot("10-subscription-ended")
 
-        tap("Lock with", in: .switch)
-        let off = expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: find("Lock with", in: .switch))
-        wait(for: [off], timeout: 30)
+        turnLock(on: false)
     }
 
     /// Adds the widget the way a person does, and looks at it. Runs after testEverydayUse, which leaves a dose logged.
