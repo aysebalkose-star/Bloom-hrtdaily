@@ -102,7 +102,7 @@ await until('reminders are still set after a restart', alarms, 60);
 adb('root'); await sleep(3000); adb('wait-for-device');
 sh('settings put global auto_time 0');
 // First patch day is 3 or 4 days on, at 09:00. Jump to 09:20 on the fourth day.
-sh(`date $(date -d "@$(( $(date +%s) + 4*86400 ))" +%m%d)0920$(date +%Y).00`); sh('am broadcast -a android.intent.action.TIME_SET');
+sh(`date $(date -d "@$(( $(date +%s) + 4*86400 ))" +%m%d0920%Y).00`); sh('am broadcast -a android.intent.action.TIME_SET');
 await until('the reminder appears', () => /You have something due today/.test(sh('dumpsys notification --noredact')), 60);
 sh('wm dismiss-keyguard; input keyevent WAKEUP'); sh('cmd statusbar expand-notifications'); await sleep(2000); shot('7-notification');
 sh('cmd statusbar collapse');
