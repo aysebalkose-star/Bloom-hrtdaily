@@ -194,6 +194,7 @@ await until('tapping Taken', () => tap('Taken') || tap('TAKEN'), 20);
 await until('the reminder goes away', () => !/You have something due today/.test(sh('dumpsys notification --noredact').split('Historical')[0].split('mArchive')[0]), 20);
 sh('cmd statusbar collapse'); sh('input keyevent HOME');
 await part('widget-after-taken', async () => {
+  if (!/Next treatment/.test(screen())) { sh('input swipe 900 1100 150 1100 200'); await sleep(1500); } // Android put it on the second Home Screen page
   await until('the widget moves on to the next date', () => { const s = screen(); return /Estradiol patch/.test(s) && !/"(Today|Overdue)"/.test(s); }, 20);
   shot('7b-widget-after-taken');
 });
