@@ -71,6 +71,23 @@
     return last !== null && med.interval > 0 ? dayKey(addInterval(last, med.interval)) : null;
   }
 
+  // The day after the next one, for the widget once a dose is logged from a reminder.
+  function dayAfterNext(data, med, now) {
+    var next = nextDay(data, med, now); if (!next) return null;
+    var today = dayKey(now), at = new Date((next > today ? next : today) + 'T12:00:00');
+    return nextDay({ logs: (data.logs || []).concat({ medId: med.id, ts: at.getTime() }) }, med, at);
+  }
+
+  /* Doses logged with "Taken" on a reminder, added to the entries. Safe to run twice: a dose is only added once,
+     and doses of a treatment that has since been deleted are left out. */
+  function addTaken(data, doses) {
+    var have = {}, meds = {}, logs = data.logs || [];
+    logs.forEach(function (l) { have[l.id] = true; });
+    (data.meds || []).forEach(function (m) { meds[m.id] = true; });
+    var fresh = doses.filter(function (d) { return meds[d.medId] && !have[d.id]; });
+    return Object.assign({}, data, { logs: logs.concat(fresh.map(function (d) { return { id: d.id, medId: d.medId, ts: d.ts }; })) });
+  }
+
   /* Everything to schedule. Treatments due at the same moment share one notification.
      iPhones keep only 64 notifications, so there `limit` is 64: the soonest ones are kept, and if
      the list is full the last one asks the person to open the app, which plans the next batch. */
@@ -81,14 +98,19 @@
     var per = limit || Math.max(1, Math.min(MAX_PER_MED, Math.floor(MAX_PENDING / meds.length)));
     var byTime = {};
     meds.forEach(function (med) {
-      datesFor(data, med, now, per).forEach(function (at) { (byTime[at.getTime()] = byTime[at.getTime()] || []).push(med.name); });
+      datesFor(data, med, now, per).forEach(function (at) { (byTime[at.getTime()] = byTime[at.getTime()] || []).push(med); });
     });
     var out = Object.keys(byTime).map(Number).sort(function (a, b) { return a - b; }).slice(0, max).map(function (t, i) {
-      return { id: FIRST_ID + i, at: new Date(t), title: 'HRT Daily', body: s.names ? 'Due today: ' + byTime[t].join(', ') : 'You have something due today.' };
+      var due = byTime[t];
+      return {
+        id: FIRST_ID + i, at: new Date(t), title: 'HRT Daily',
+        body: s.names ? 'Due today: ' + due.map(function (m) { return m.name; }).join(', ') : 'You have something due today.',
+        meds: due.map(function (m) { return m.id; }), button: due.length > 1 ? 'All taken' : 'Taken'
+      };
     });
     if (limit && out.length === limit) out[limit - 1].body += ' Open HRT Daily to keep your reminders coming.';
     return out;
   }
 
-  return { build: build, datesFor: datesFor, nextDay: nextDay, timeFor: timeFor, dayKey: dayKey };
+  return { build: build, datesFor: datesFor, nextDay: nextDay, dayAfterNext: dayAfterNext, addTaken: addTaken, timeFor: timeFor, dayKey: dayKey };
 });

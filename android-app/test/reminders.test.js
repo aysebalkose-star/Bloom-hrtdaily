@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 process.env.TZ = 'Europe/London';
-const { build, datesFor, dayKey, nextDay } = require('../web/reminders.js');
+const { build, datesFor, dayKey, nextDay, dayAfterNext, addTaken } = require('../web/reminders.js');
 
 const now = new Date('2026-03-10T08:00:00');
 const ts = s => new Date(s).getTime();
@@ -76,4 +76,21 @@ test('widget: next day is planned, counted from the last dose, or overdue', () =
   assert.equal(at(make({ planned: ['2026-03-10', '2026-03-15'] }, ['2026-03-09T08:00'])), '2026-03-10');
   assert.equal(at(make({ planned: ['2026-03-10', '2026-03-15'] }, ['2026-03-10T07:00'])), '2026-03-15');
   assert.equal(at(make({ interval: 1 }, [])), null);
+});
+test('the button names no treatment, and says "All taken" when several are due together', () => {
+  const data = make({ interval: 1 }, ['2026-03-09T09:00'], { names: true });
+  assert.deepEqual([build(data, now)[0].button, build(data, now)[0].meds], ['Taken', [1]]);
+  data.meds.push({ id: 2, name: 'Gel', interval: 1, planned: [] }); data.logs.push({ id: 9, medId: 2, ts: ts('2026-03-09T09:00') });
+  assert.deepEqual([build(data, now)[0].button, build(data, now)[0].meds], ['All taken', [1, 2]]);
+});
+test('doses logged from a reminder are added once, and not for a deleted treatment', () => {
+  const data = make({}, ['2026-03-09T09:00']), dose = { id: 50, medId: 1, ts: ts('2026-03-12T09:05') };
+  const once = addTaken(data, [dose, { id: 51, medId: 7, ts: 1 }]);
+  assert.deepEqual(once.logs.slice(1), [dose]);
+  assert.equal(addTaken(once, [dose]).logs.length, 2);
+});
+test('after the next dose, the widget knows the one after', () => {
+  assert.equal(dayAfterNext(make({ interval: 1 }, ['2026-03-09T09:00']), make({}).meds[0] && { id: 1, interval: 1 }, now), '2026-03-11');
+  const planned = ['2026-03-12', '2026-03-20'];
+  assert.equal(dayAfterNext(make({ planned }, ['2026-03-09T09:00']), { id: 1, interval: 3.5, planned }, now), '2026-03-20');
 });

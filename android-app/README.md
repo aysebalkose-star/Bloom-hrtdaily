@@ -11,8 +11,10 @@ There is one app to maintain: change `../app.html` and the next build of each pi
 | `build-web.mjs` | Copies `app.html` into `www/`, with React and fonts bundled and website-only parts removed |
 | `web/reminders.js` | Works out when treatments are due (tested by `npm test`) |
 | `web/reviews.js` | Decides when to ask for a store review (tested by `npm test`) |
-| `web/native.js` | Sets the phone's notifications and handles the back button |
-| `android/` | The Android project |
+| `web/backup.js` | Makes the backup file, and checks one before it replaces anything (tested by `npm test`) |
+| `web/summary.js` | Makes the page for an appointment (tested by `npm test`) |
+| `web/native.js` | Joins the page to the phone: reminders, backup, lock, widget, buying, the back button |
+| `android/` | The Android project. `Reminders.java` shows reminders and handles "Taken", `NextWidget.java` is the Home Screen widget, `AppLock.java` the lock |
 | `ios/` | The iPhone project. `HrtDailyPlugin.swift` holds buying through Apple and the second copy of entries, `TabsViewController.swift` the tab bar, `AppLock.swift` the Face ID lock, `Widget/` the Home Screen widget |
 | `../phone-app.html` | Terms and privacy for both phone apps, with no prices or shop links |
 | `test/device.mjs` | Runs the app on an emulator and checks it |
@@ -31,6 +33,17 @@ lead people to other ways of paying.
 **Privacy:** entries stay on the phone. Cloud backup is switched off; copying directly to a new phone still works.
 Notifications say only "You have something due today" unless the user chooses to show treatment names.
 Reminders are not to-the-minute, so the app doesn't need Android's exact-alarm permission.
+
+**Backup:** More has "Save a backup" and "Open a backup". The person picks the place on the phone's own screen; nothing is sent
+anywhere by itself. The file is plain JSON and not locked. Opening one replaces what is on the phone, after asking, and works
+without a subscription. On iPhone never suggest iCloud: Apple doesn't allow health information there.
+
+**"Taken" on a reminder** logs the dose without opening the app. The phone writes it down, and `web/native.js` adds it to the
+entries when the page next runs. The button never names a treatment. With the lock on, the phone has to be unlocked first.
+Later reminders are worked out again when the app opens.
+
+**Summary:** only lists what was entered. Keep it free of advice, scores and dose sums, or the stores may treat the app as a
+medical device.
 
 **Paying:** a monthly subscription through Google Play (`PlayStore.java`). The price comes from Play Console, so changing
 it needs no new app version. When it ends, people keep their entries but can't add more treatments. Google only sells
@@ -63,14 +76,14 @@ with Xcode 26 or later: `npm ci && npm run sync:ios`, then open `ios/App/App.xco
 - **Paying:** a monthly subscription through Apple, `com.hrtdaily.app.unlimited.monthly`. The price is set in App Store
   Connect, not in the code. When it ends, people keep their entries but can't add more treatments. Unlock codes are left out
   because Apple's [rule 3.1.1](https://developer.apple.com/app-store/review/guidelines/) doesn't allow them.
-- **iPhone features:** Apple's tab bar replaces the page's own, a dose logged gives a tap you can feel, More has a lock with
+- **iPhone features** (Android has its own lock and widget too)**:** Apple's tab bar replaces the page's own, a dose logged gives a tap you can feel, More has a lock with
   Face ID, and there is a Home Screen and Lock Screen widget with the next treatment. The app writes the next dates to a
   shared file for the widget, without treatment names while the lock is on. Apple rejects apps that are only a repackaged
   website ([rule 4.2](https://developer.apple.com/app-store/review/guidelines/)), so keep these working.
 - **Reminders:** an iPhone keeps 64 per app. If the list is full, the last one asks the person to open the app, which plans more.
 - **Storage:** iOS can clear a web view's storage, so a second copy of the entries is kept in a file on the phone and put
   back if needed. Both are left out of backups, because Apple doesn't allow health information in iCloud. Someone changing
-  phones may therefore lose their entries until the app can save and load a copy.
+  phones moves their entries with a backup file.
 
 **Before the App Store**
 - [ ] Apple Developer account. Ask Apple whether a personal HRT tracker needs a company account (rule 5.1.1(ix)).

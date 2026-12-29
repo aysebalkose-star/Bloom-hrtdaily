@@ -2,4 +2,6 @@
 <resources>
     <string name="package_name">com.hrtdaily.app</string>
     <string name="custom_url_scheme">com.hrtdaily.app</string>
+    <string name="widget_name">Next treatment</string>
+    <string name="widget_description">See what is due next.</string>
 </resources>
