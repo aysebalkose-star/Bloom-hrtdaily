@@ -45,12 +45,13 @@ jobs:
           # Set up Face ID or Touch ID, then keep showing the right face or finger for the lock test.
           note() { xcrun simctl spawn "$id" notifyutil "$@" >/dev/null; }
           note -s com.apple.BiometricKit.enrollmentChanged 1; note -p com.apple.BiometricKit.enrollmentChanged
-          while sleep 2; do note -p com.apple.BiometricKit_Sim.pearl.match; note -p com.apple.BiometricKit_Sim.fingerTouch.match; done &
+          while sleep 2; do note -p com.apple.BiometricKit_Sim.pearl.match || true; note -p com.apple.BiometricKit_Sim.fingerTouch.match || true; done &
           code=0
           xcodebuild test -project ios/App/App.xcodeproj -scheme App -destination "id=$id" -derivedDataPath ios/DerivedData -resultBundlePath result.xcresult > test.log 2>&1 || code=1
           tail -100 test.log
+          grep -vE 'Checking |Capturing ' test.log | grep -m1 -B60 ' error: ' || true # what led to the first failure, without the waiting
           echo '--- Results'; grep -E ' error: |^Test Case.*(passed|failed)' test.log || true
-          kill %1; exit $code
+          kill %1 || true; exit $code
       - name: Collect the screenshots
         if: always()
         run: |

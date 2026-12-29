@@ -15,6 +15,15 @@ final class AppUITests: XCTestCase {
         add(picture)
     }
 
+    /// The words on screen, for the log, because the pictures can't always be opened.
+    var onScreen: String {
+        let text = app.debugDescription as NSString
+        let labels = try? NSRegularExpression(pattern: "label: '([^']+)'")
+        let found = labels?.matches(in: text as String, range: NSRange(location: 0, length: text.length)) ?? []
+        let words = found.map { text.substring(with: $0.range(at: 1)) }.joined(separator: " | ")
+        return "On screen: \(words.prefix(2000))"
+    }
+
     func find(_ label: String, in type: XCUIElement.ElementType = .any) -> XCUIElement {
         app.webViews.descendants(matching: type).matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
     }
@@ -22,30 +31,45 @@ final class AppUITests: XCTestCase {
     @discardableResult
     func see(_ label: String, _ why: String = "", timeout: TimeInterval = 20) -> XCUIElement {
         let element = find(label)
-        if !element.waitForExistence(timeout: timeout) { shot("failed"); XCTFail("Never saw \"\(label)\" \(why)") }
+        if !element.waitForExistence(timeout: timeout) { shot("failed"); XCTFail("Never saw \"\(label)\" \(why). \(onScreen)") }
         return element
     }
 
     /// Apple's tab bar at the bottom.
     func openTab(_ name: String) {
         let button = app.tabBars.buttons[name]
-        if !button.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No tab \"\(name)\"") }
+        if !button.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No tab \"\(name)\". \(onScreen)") }
         button.tap()
         sleep(1)
     }
 
     func tap(_ label: String, in type: XCUIElement.ElementType = .button) {
         let element = find(label, in: type)
-        if !element.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No button \"\(label)\"") }
+        if !element.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No button \"\(label)\". \(onScreen)") }
         // The page scrolls behind the tab bar, so bring the button out from under it first.
         let bar = app.tabBars.firstMatch
         // On an iPad the app sits in a smaller window, so drag on the page itself, in short steps.
         let page = app.webViews.firstMatch
         for _ in 0..<10 where !element.isHittable || (bar.exists && bar.isHittable && element.frame.maxY > bar.frame.minY) {
             page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-                .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
+                .press(forDuration: 0.05, thenDragTo: page.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)),
+                       withVelocity: .default, thenHoldForDuration: 0.3) // the hold stops the page gliding under the tap
         }
         element.tap()
+    }
+
+    /// Taps the lock switch, then answers the Face ID permission question whenever it comes. Slow machines can take a while.
+    func turnLock(on: Bool) {
+        tap("Lock with", in: .switch)
+        let allow = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK'}")).firstMatch
+        let deadline = Date().addingTimeInterval(90)
+        while Date() < deadline {
+            if find("Lock with", in: .switch).value as? String == (on ? "1" : "0") { return }
+            if allow.exists { allow.tap() }
+            sleep(1)
+        }
+        shot("failed")
+        XCTFail("The lock never turned \(on ? "on" : "off"). On screen: \(springboard.alerts.firstMatch.exists ? springboard.alerts.firstMatch.label : "no alert")")
     }
 
     func testEverydayUse() throws {
@@ -100,12 +124,7 @@ final class AppUITests: XCTestCase {
 
         // The lock. The computer running the test keeps showing the simulated phone a matching face.
         openTab("More")
-        tap("Lock with", in: .switch)
-        let allowFace = springboard.buttons.matching(NSPredicate(format: "label IN {'Allow', 'OK'}")).firstMatch
-        if allowFace.waitForExistence(timeout: 8) { allowFace.tap() }
-        let on = find("Lock with", in: .switch)
-        let locked = expectation(for: NSPredicate(format: "value == '1'"), evaluatedWith: on)
-        wait(for: [locked], timeout: 30)
+        turnLock(on: true)
         shot("8c-lock-on")
         app.terminate()
         app.launchArguments = ["-faceIDFails"]
@@ -138,9 +157,7 @@ final class AppUITests: XCTestCase {
         see("Unlock more treatments", "after the subscription ended")
         shot("10-subscription-ended")
 
-        tap("Lock with", in: .switch)
-        let off = expectation(for: NSPredicate(format: "value == '0'"), evaluatedWith: find("Lock with", in: .switch))
-        wait(for: [off], timeout: 30)
+        turnLock(on: false)
     }
 
     /// Adds the widget the way a person does, and looks at it. Runs after testEverydayUse, which leaves a dose logged.
