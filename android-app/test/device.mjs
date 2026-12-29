@@ -79,12 +79,12 @@ await p.getByRole('button', { name: /^Subscribe/ }).click();
 await sleep(1000); shot('4b-pretend-store');
 await until('subscribing', () => tap('SUBSCRIBE') || tap('Subscribe'), 20);
 await until('the waiting treatment is added', async () => await meds() === 2, 20);
-await p.getByRole('button', { name: 'More' }).click();
+await p.getByRole('button', { name: 'More', exact: true }).click();
 await p.getByRole('button', { name: 'Manage your subscription' }).click();
 await until('ending the subscription', () => tap('END IT') || tap('End it'), 20);
 await p.getByRole('button', { name: 'Unlock more treatments' }).waitFor();
 assert.equal(await meds(), 2, 'everything entered is kept');
-await p.getByRole('button', { name: 'Today' }).click();
+await p.getByRole('button', { name: 'Today', exact: true }).click();
 await addTreatment('Third treatment');
 await p.getByRole('button', { name: /^Subscribe/ }).waitFor();
 assert.equal(await meds(), 2, 'no more can be added');
@@ -110,7 +110,7 @@ console.log('ok: asks for a review once');
 // A new phone: save a backup, wipe the app, and open the backup.
 const entries = () => p.evaluate(() => { const d = JSON.parse(localStorage.getItem('hrt-daily-v1') || '{}'); return JSON.stringify([d.meds, d.logs, d.symptoms, d.journal, d.care]); });
 const before = await entries();
-await p.getByRole('button', { name: 'More' }).click();
+await p.getByRole('button', { name: 'More', exact: true }).click();
 await p.getByRole('button', { name: 'Save a backup' }).click();
 await sleep(2000); shot('6c-save-backup');
 await until('choosing where to save', () => tap('SAVE') || tap('Save'), 20);
@@ -127,7 +127,7 @@ assert.equal(await p.locator('#hrtd-paywall').count(), 0, 'no payment needed to 
 await until('reminders are set again', alarms, 20);
 
 // The Home Screen widget, added from the app.
-await p.getByRole('button', { name: 'More' }).click();
+await p.getByRole('button', { name: 'More', exact: true }).click();
 await p.getByRole('button', { name: 'Add the widget' }).click();
 await sleep(1500); shot('6f-add-widget');
 await until('adding the widget', () => tap('Add to home screen') || tap('Add automatically') || tap('Add to Home screen') || tap('ADD AUTOMATICALLY'), 20);
@@ -137,7 +137,7 @@ shot('6g-widget');
 
 // The summary for an appointment, on Android's print screen.
 launch(); p = await page();
-await p.getByRole('button', { name: 'More' }).click();
+await p.getByRole('button', { name: 'More', exact: true }).click();
 await p.getByRole('button', { name: 'Make my summary' }).click();
 await until('the print screen', () => /com.android.printspooler/.test(screen()), 30);
 await sleep(4000); shot('6h-summary');
