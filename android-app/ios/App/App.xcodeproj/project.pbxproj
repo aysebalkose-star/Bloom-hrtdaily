@@ -22,6 +22,7 @@
 		53A4EF629BCFD13F3FE6F079 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7123FA5628CD2DD734930C4B /* Foundation.framework */; };
 		5E5691FA66639C62E0238753 /* NextTreatmentWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79ABFC6A56A23C8023018674 /* NextTreatmentWidget.swift */; };
 		62ECE59C5EA85E38CA0F0D78 /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F75F2AE817FC532C56BA0DC /* AppLock.swift */; };
+		62ECE59C5EA85E38CA0F0D79 /* ReminderActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F75F2AE817FC532C56BA0DD /* ReminderActions.swift */; };
 		9575E845302683A8004C1ED7 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E844302683A6004C1ED7 /* App.swift */; };
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
@@ -67,6 +68,7 @@
 		255A5A3B885C3EB5D201E804 /* HrtDailyPlugin.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HrtDailyPlugin.swift; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		3F75F2AE817FC532C56BA0DC /* AppLock.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
+		3F75F2AE817FC532C56BA0DD /* ReminderActions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReminderActions.swift; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -166,6 +168,7 @@
 				255A5A3B885C3EB5D201E804 /* HrtDailyPlugin.swift */,
 				60425293196FF748F4768CE2 /* PrivacyInfo.xcprivacy */,
 				3F75F2AE817FC532C56BA0DC /* AppLock.swift */,
+				3F75F2AE817FC532C56BA0DD /* ReminderActions.swift */,
 				B72496047B1C999D387D370A /* TabsViewController.swift */,
 				B71D0535273646BFE643F823 /* App.entitlements */,
 			);
@@ -351,6 +354,7 @@
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
 				C0034272E04AC1FD81705091 /* HrtDailyPlugin.swift in Sources */,
 				62ECE59C5EA85E38CA0F0D78 /* AppLock.swift in Sources */,
+				62ECE59C5EA85E38CA0F0D79 /* ReminderActions.swift in Sources */,
 				269B95D048AA4B9D549F8851 /* TabsViewController.swift in Sources */,
 				DF004BAB00D9D6F7AD096D9D /* Shared.swift in Sources */,
 			);

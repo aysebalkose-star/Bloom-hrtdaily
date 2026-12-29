@@ -183,6 +183,45 @@ final class AppUITests: XCTestCase {
         see("Recent doses")
     }
 
+    /// Taps "Taken" on a reminder while the app is closed. Runs after testEverydayUse, which turns reminders on.
+    func testLogsFromAReminder() throws {
+        app.launchArguments = ["-remindSoon"]
+        app.launch()
+        openTab("Today")
+        see("Recent doses")
+        let doses = app.webViews.buttons.matching(NSPredicate(format: "label == '✕'"))
+        let before = doses.count
+        sleep(8) // the reminder is set 8 seconds after opening, for 10 seconds later
+        app.terminate()
+        let reminder = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'something due today'")).firstMatch
+        XCTAssert(reminder.waitForExistence(timeout: 40), "The reminder never came")
+        shot("13-reminder")
+        reminder.press(forDuration: 1.5)
+        let taken = springboard.buttons["Taken"].firstMatch
+        if !taken.waitForExistence(timeout: 15) { shot("failed"); XCTFail("No Taken button. \(springboard.debugDescription.prefix(3000))") }
+        shot("14-taken-button")
+        taken.tap()
+        sleep(5)
+        app.launchArguments = []
+        app.launch()
+        openTab("Today")
+        see("Recent doses")
+        sleep(3)
+        XCTAssertEqual(doses.count, before + 1, "The dose wasn't logged once. \(onScreen)")
+        shot("15-after-taken")
+    }
+
+    /// The summary for an appointment, on Apple's print screen.
+    func testMakesASummary() throws {
+        app.launch()
+        openTab("More")
+        tap("Make my summary")
+        let printing = app.descendants(matching: .any).matching(NSPredicate(format: "label IN {'Print', 'Print Options', 'Printer', 'Options'}")).firstMatch
+        if !printing.waitForExistence(timeout: 30) { shot("failed"); XCTFail("No print screen. \(onScreen)") }
+        sleep(4)
+        shot("16-summary")
+    }
+
     /// Adds the widget the way a person does, and looks at it. Runs after testEverydayUse, which leaves a dose logged.
     func testWidget() throws {
         app.launch()

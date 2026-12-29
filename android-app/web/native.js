@@ -18,10 +18,19 @@
     if (pending.length) await LN.cancel({ notifications: pending.map(function (n) { return { id: n.id }; }) });
     var ok = (await LN.checkPermissions()).display === 'granted';
     if (native.blocked !== !ok) { native.blocked = !ok; if (hooks.onChange) hooks.onChange(); }
+    if (!IOS) { // Reminders.java shows them, so "Taken" can log a dose without opening the app
+      return Phone.keepReminders({ reminders: (ok ? list : []).map(function (n) {
+        return { at: R.dayKey(n.at) + 'T' + n.at.toTimeString().slice(0, 5), title: n.title, body: n.body, button: n.button, meds: n.meds };
+      }) });
+    }
     if (!ok || !list.length) return;
-    if (!IOS) await LN.createChannel({ id: 'treatments', name: 'Treatment reminders', importance: 4, visibility: 0 });
+    // ReminderActions.swift handles the button. With the lock on, the phone has to be unlocked first.
+    var locked = !!(native.lock && native.lock.on);
+    await LN.registerActionTypes({ types: ['Taken', 'All taken'].map(function (title) {
+      return { id: title, actions: [{ id: 'taken', title: title, requiresAuthentication: locked }] };
+    }) });
     await LN.schedule({ notifications: list.map(function (n) {
-      return { id: n.id, title: n.title, body: n.body, channelId: 'treatments', isExactNotification: false, schedule: { at: n.at, allowWhileIdle: true } };
+      return { id: n.id, title: n.title, body: n.body, actionTypeId: n.button, extra: { meds: n.meds }, schedule: { at: n.at } };
     }) });
   }
 
@@ -40,17 +49,35 @@
     }, 2000);
   }
 
+  // Straight to storage, past the one-treatment limit in paywall.js: people always keep what they've entered.
+  function write(data) {
+    Storage.prototype.setItem.call(localStorage, 'hrt-daily-v1', JSON.stringify(data));
+    logCount = logged = (data.logs || []).length; // these doses weren't logged just now, so no review request or tap
+  }
+
+  // Doses logged with "Taken" on a reminder while the app was closed or in the background.
+  async function addTaken() {
+    var doses = (await Phone.takenDoses()).doses;
+    if (!doses.length) return;
+    write(R.addTaken(read(), doses));
+    if (hooks.reload) hooks.reload();
+    await Phone.takenSaved({ ids: doses.map(function (d) { return d.id; }) });
+    native.sync();
+  }
+  function catchUp() { addTaken().catch(function (e) { console.error('Taken:', e); }); }
+  function clearShown() { (IOS ? LN.removeAllDeliveredNotifications() : Phone.clearReminders()).catch(function () {}); }
+
   var native = {
     blocked: false,
     ios: IOS,
-    attach: function (h) { hooks = h; native.sync(); },
+    attach: function (h) { hooks = h; clearShown(); native.sync(); catchUp(); },
     // Several saves in a row become one update, and updates never overlap.
     sync: function () {
       maybeAskForReview();
       // iPhones can clear a web view's storage when space is low, so keep a second copy in a normal file.
       var raw = IOS && localStorage.getItem('hrt-daily-v1');
       if (raw) Phone.keepCopy({ data: raw }).catch(function (e) { console.error('Copy:', e); });
-      if (IOS) iphoneExtras();
+      extras();
       clearTimeout(timer);
       timer = setTimeout(function () { queue = queue.then(apply).catch(function (e) { console.error('Reminders:', e); }); }, 250);
     },
@@ -85,25 +112,28 @@
         input.click();
       });
     },
-    // Straight to storage, past the one-treatment limit in paywall.js: people always keep what they've entered.
     replaceAll: function (data) {
-      Storage.prototype.setItem.call(localStorage, 'hrt-daily-v1', JSON.stringify(data));
-      logCount = data.logs.length; logged = null; // these doses weren't logged just now, so no review request or tap
+      write(data);
       if (data.care.reminders && data.care.reminders.on) native.askPermission().then(native.sync);
+    },
+    // One page of what was entered, on the phone's own print screen, which can also save or share it.
+    printSummary: function (options) {
+      var page = window.hrtdSummary.html(window.hrtdSummary.make(read(), options, new Date()));
+      return Phone.printPage({ name: 'HRT summary', html: page });
     },
     nextFor: function (data, med) { return R.datesFor(data, med, new Date(), 1)[0] || null; }
   };
   window.hrtdNative = native;
 
-  /* iPhone only: Apple's tab bar, the lock, the Home Screen widget, and a tap you can feel when a dose is logged. */
+  /* The Home Screen widget and, on iPhone, a tap you can feel when a dose is logged. */
   var logged = null;
-  function iphoneExtras() {
+  function extras() {
     var data = read(), count = (data.logs || []).length;
-    if (logged !== null && count > logged) Phone.tapFeedback();
+    if (IOS && logged !== null && count > logged) Phone.tapFeedback();
     logged = count;
     var next = (data.meds || []).map(function (med) {
       var color = hooks.colorOf ? rgb(hooks.colorOf(med)) : [58, 110, 168];
-      return { name: med.name, date: R.nextDay(data, med, new Date()), color: color };
+      return { id: med.id, name: med.name, date: R.nextDay(data, med, new Date()), then: R.dayAfterNext(data, med, new Date()), color: color };
     }).filter(function (t) { return t.date; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
     Phone.keepWidget({ treatments: next }).catch(function (e) { console.error('Widget:', e); });
   }
@@ -130,9 +160,13 @@
       else if (hooks.onTab) hooks.onTab(e.tab);
     });
     document.addEventListener('DOMContentLoaded', function () { new MutationObserver(sendTab).observe(document.body, { childList: true }); });
+  }
 
+  Phone.addListener('taken', catchUp);
+  if (!IOS) native.addWidget = function () { return Phone.addWidget().then(function (r) { return r.asked; }); };
+  {
     var setLockInfo = function (r) { native.lock = r.name ? r : null; if (hooks.onChange) hooks.onChange(); };
-    native.lock = null; // { name: 'Face ID', on: false }
+    native.lock = null; // { name: 'Face ID', on: false }, or null when the phone has no screen lock
     native.setLock = function (on) {
       Phone.setLock({ on: on }).then(setLockInfo).then(function () { native.sync(); }).catch(function (e) { console.error('Lock:', e); });
     };
@@ -180,7 +214,9 @@
   });
   // Coming back to the app: refresh "due" labels, clear old notifications, plan the next ones.
   App.addListener('resume', function () {
-    LN.removeAllDeliveredNotifications().catch(function () {});
+    clearShown();
+    catchUp();
+    Phone.lockInfo().then(setLockInfo).catch(function () {}); // the phone's screen lock may have been added or removed
     if (hooks.onChange) hooks.onChange();
     native.sync();
     if (native.store) native.store.check();

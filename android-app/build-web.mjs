@@ -35,11 +35,11 @@ const scripts = {
   'cap-notifications.js': '@capacitor/local-notifications/dist/plugin.js',
 };
 for (const [to, from] of Object.entries(scripts)) cpSync(join(mods, from), join(out, to));
-for (const f of ['reminders.js', 'reviews.js', 'backup.js', 'native.js']) cpSync(join(here, 'web', f), join(out, f));
+for (const f of ['reminders.js', 'reviews.js', 'backup.js', 'summary.js', 'native.js']) cpSync(join(here, 'web', f), join(out, f));
 for (const f of ['support.js', 'paywall.js', 'icon-192.png']) cpSync(join(root, f), join(out, f));
 
 swap('<script src="./support.js"></script>',
-  [...Object.keys(scripts), 'reminders.js', 'reviews.js', 'backup.js', 'native.js'].map(f => `<script src="./${f}"></script>`).join('\n') +
+  [...Object.keys(scripts), 'reminders.js', 'reviews.js', 'backup.js', 'summary.js', 'native.js'].map(f => `<script src="./${f}"></script>`).join('\n') +
   `\n<script>window.__resources = ${JSON.stringify(resources)};</script>\n<script src="./support.js"></script>`);
 
 // Fonts from inside the app. The names stay the same, so no styles change.

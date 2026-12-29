@@ -163,7 +163,7 @@
                 <div style="flex:1;font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Treatment reminders</div>
                 <button onClick="{{ toggleReminders }}" role="switch" aria-checked="{{ remindersOn }}" aria-label="Treatment reminders" style="border:1.5px solid {{ remindBorder }};background:{{ remindBg }};color:{{ remindFg }};font-weight:700;font-size:15px;min-width:64px;padding:10px 16px;border-radius:99px;cursor:pointer;">{{ remindLabel }}</button>
               </div>
-              <div style="font-size:15px;color:oklch(48% 0.038 246);line-height:1.55;">A notification on the days something is due. They are set on this phone, and nothing is sent to us.</div>
+              <div style="font-size:15px;color:oklch(48% 0.038 246);line-height:1.55;">A notification on the days something is due, with a button to log it as taken. They are set on this phone, and nothing is sent to us.</div>
               <sc-if value="{{ remindersBlocked }}" hint-placeholder-val="{{ false }}">
                 <div role="alert" style="font-size:15px;color:oklch(45% 0.15 25);line-height:1.55;">Notifications are turned off for HRT Daily. Turn them on in your phone's Settings, under Apps, HRT Daily, Notifications.</div>
               </sc-if>
@@ -199,7 +199,32 @@
                 <div style="flex:1;font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">{{ lockTitle }}</div>
                 <button onClick="{{ toggleLock }}" role="switch" aria-checked="{{ lockOn }}" aria-label="{{ lockTitle }}" style="border:1.5px solid {{ lockBorder }};background:{{ lockBg }};color:{{ lockFg }};font-weight:700;font-size:15px;min-width:64px;padding:10px 16px;border-radius:99px;cursor:pointer;">{{ lockLabel }}</button>
               </div>
-              <div style="font-size:15px;color:oklch(48% 0.038 246);line-height:1.55;">Keeps your entries private if someone else picks up your phone. Your phone's passcode works too. The Home Screen widget leaves out treatment names while this is on.</div>
+              <div style="font-size:15px;color:oklch(48% 0.038 246);line-height:1.55;">Keeps your entries private if someone else picks up your phone. {{ lockHelp }} The Home Screen widget leaves out treatment names while this is on.</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ showAddWidget }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px rgba(30,58,84,0.05);">
+              <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Home Screen widget</div>
+              <div style="font-size:15px;color:oklch(48% 0.038 246);line-height:1.55;">See what's due next without opening the app.</div>
+              <button onClick="{{ addWidget }}" style="border:1.5px solid oklch(78% 0.05 245);background:#FFF;color:oklch(47% 0.125 245);font-weight:700;font-size:16px;padding:13px;border-radius:12px;cursor:pointer;">Add the widget</button>
+              <div role="status" style="font-size:15px;color:oklch(33% 0.045 248);line-height:1.5;">{{ widgetNote }}</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isNative }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#FFFFFF;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 2px 10px rgba(30,58,84,0.05);">
+              <div style="font-weight:700;font-size:16px;color:oklch(26% 0.05 250);">Summary for an appointment</div>
+              <div style="font-size:15px;color:oklch(48% 0.038 246);line-height:1.55;">The doses and symptoms you logged, ready to print, save or share.</div>
+              <div role="group" aria-label="Period" style="display:flex;gap:8px;flex-wrap:wrap;">
+                <sc-for list="{{ sumPeriods }}" as="p" hint-placeholder-count="3">
+                  <button onClick="{{ p.onTap }}" aria-pressed="{{ p.on }}" style="flex:1 1 90px;border:1.5px solid {{ p.border }};background:{{ p.bg }};color:{{ p.fg }};font-weight:700;font-size:15px;padding:11px 8px;border-radius:99px;cursor:pointer;">{{ p.label }}</button>
+                </sc-for>
+              </div>
+              <button onClick="{{ toggleSumJournal }}" role="switch" aria-checked="{{ sumJournal }}" style="border:1.5px solid oklch(90% 0.022 245);background:oklch(98.2% 0.008 245);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left;">
+                <div style="flex:1;font-size:15px;color:oklch(33% 0.045 248);line-height:1.45;">Include my journal</div>
+                <div style="font-size:15px;font-weight:700;color:oklch(47% 0.125 245);">{{ sumJournalLabel }}</div>
+              </button>
+              <button onClick="{{ printSummary }}" style="border:none;background:oklch(47% 0.125 245);color:#FFF;font-weight:700;font-size:16px;padding:13px;border-radius:12px;cursor:pointer;">Make my summary</button>
+              <div role="status" style="font-size:15px;color:oklch(33% 0.045 248);line-height:1.5;">{{ sumNote }}</div>
             </div>
           </sc-if>
           <sc-if value="{{ isNative }}" hint-placeholder-val="{{ false }}">
@@ -707,7 +732,7 @@ class Component extends DCLogic {
   ];
 
   componentDidMount() {
-    if (this.native) this.native.attach({ onBack: () => this.goBack(), onChange: () => this.forceUpdate(), onTab: view => this.setState({ view, prevView: this.state.view }), colorOf: med => this.colorOf(med).deep,
+    if (this.native) this.native.attach({ onBack: () => this.goBack(), onChange: () => this.forceUpdate(), reload: () => this.load(), onTab: view => this.setState({ view, prevView: this.state.view }), colorOf: med => this.colorOf(med).deep,
       sheetOpen: () => !!(this.state.showAdd || this.state.dayMenu || this.state.plannerId !== null) });
     window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); this.setState({ deferredPrompt: e }); });
     const u = new URLSearchParams(location.search), P = this.props || {};
@@ -745,6 +770,9 @@ class Component extends DCLogic {
       this.setState({ data, loaded: true, view: q.get('view') || 'today', showEntries: q.get('entries') === '1', plannerId: q.get('planner') ? Number(q.get('planner')) : null, showAdd: q.get('add') === '1' });
       return;
     }
+    this.load();
+  }
+  load() {
     try {
       const raw = localStorage.getItem('hrt-daily-v1');
       if (raw) this.setState({ data: Object.assign({ meds: [], logs: [], symptoms: {}, journal: [], care: {} }, JSON.parse(raw)), loaded: true });
@@ -1043,6 +1071,8 @@ class Component extends DCLogic {
       };
     }) : [];
 
+    const sumDays = this.state.sumDays || 90;
+
     // Backups (phone apps only)
     const backup = this.state.backup, lastBackup = native ? native.lastBackup() : 0;
     const longDate = d => new Date(d).toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
@@ -1063,6 +1093,13 @@ class Component extends DCLogic {
       showLock: !!lock, lockTitle: lock ? 'Lock with ' + lock.name : '', lockOn: !!(lock && lock.on), lockLabel: lock && lock.on ? 'On' : 'Off',
       lockBg: lock && lock.on ? 'oklch(47% 0.125 245)' : '#FFF', lockFg: lock && lock.on ? '#FFF' : 'oklch(48% 0.038 246)', lockBorder: lock && lock.on ? 'oklch(47% 0.125 245)' : 'oklch(90% 0.022 245)',
       toggleLock: () => native.setLock(!lock.on),
+      lockHelp: native && native.ios ? "Your phone's passcode works too." : "Your phone's PIN, pattern or password works too.",
+      showAddWidget: !!(native && native.addWidget), widgetNote: this.state.widgetNote || '',
+      addWidget: () => native.addWidget().then(asked => { if (!asked) this.setState({ widgetNote: 'Touch and hold an empty spot on your Home Screen, choose Widgets, then HRT Daily.' }); }),
+      sumPeriods: [[30, '1 month'], [90, '3 months'], [180, '6 months']].map(([days, label]) => { const on = sumDays === days; return { label, on, onTap: () => this.setState({ sumDays: days }), bg: on ? 'oklch(47% 0.125 245)' : '#FFF', fg: on ? '#FFF' : 'oklch(48% 0.038 246)', border: on ? 'oklch(47% 0.125 245)' : 'oklch(90% 0.022 245)' }; }),
+      sumJournal: !!this.state.sumJournal, sumJournalLabel: this.state.sumJournal ? 'On' : 'Off', toggleSumJournal: () => this.setState({ sumJournal: !this.state.sumJournal }),
+      sumNote: this.state.sumNote || '',
+      printSummary: () => { this.setState({ sumNote: '' }); native.printSummary({ days: sumDays, journal: !!this.state.sumJournal, symptoms: allSyms }).catch(() => this.setState({ sumNote: "The summary couldn't be opened. Please try again." })); },
       backupReady: !!backup, backupIdle: !backup, backupSummary,
       backupNote: this.state.backupNote || (lastBackup ? 'Last backup: ' + longDate(lastBackup) : ''),
       saveBackup: () => native.saveBackup().then(saved => say(saved ? 'Backup saved.' : ''), () => say("The backup couldn't be saved. Try again, or choose another place.")),
@@ -1071,7 +1108,7 @@ class Component extends DCLogic {
       useBackup: () => { native.replaceAll(backup.data); this.save(backup.data); say('Done. Your entries are back.'); },
       showSiteLinks: !native, // the website sells access, and neither store lets an app link to another way of paying
       lateNote: !!native && !native.ios,
-      moreIntro: native ? 'Reminders, backup and help.' : 'Install HRT Daily, check in daily, and help others find it.',
+      moreIntro: native ? 'Reminders, summary, backup and help.' : 'Install HRT Daily, check in daily, and help others find it.',
       unlockSub: native ? 'A monthly subscription. Cancel any time' : 'One-off $39 — track as many as you need',
       remindersOn, remindItems, remindersBlocked: remindersOn && native.blocked,
       remindLabel: remindersOn ? 'On' : 'Off', remindBg: remindersOn ? 'oklch(47% 0.125 245)' : '#FFF', remindFg: remindersOn ? '#FFF' : 'oklch(48% 0.038 246)', remindBorder: remindersOn ? 'oklch(47% 0.125 245)' : 'oklch(90% 0.022 245)',

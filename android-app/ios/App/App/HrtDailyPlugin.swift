@@ -3,7 +3,7 @@ import StoreKit
 import WidgetKit
 
 /// What the iPhone app adds to the web app: the subscription through Apple, a second copy of the person's entries,
-/// Apple's tab bar, the lock and the Home Screen widget.
+/// Apple's tab bar, the lock, the Home Screen widget, and saving and printing.
 /// Called from web/native.js.
 class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
     static let productID = "com.hrtdaily.app.unlimited.monthly"
@@ -22,11 +22,16 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "tapFeedback", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "askForReview", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saveFile", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "takenDoses", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "takenSaved", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "printPage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "lockInfo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setLock", returnType: CAPPluginReturnPromise)
     ]
     weak var tabs: TabsViewController?
     private var updates: Task<Void, Never>?
+    private var printing: WKWebView? // kept until its page has loaded
+    private var printCall: CAPPluginCall?
     private var saving: (call: CAPPluginCall, folder: URL)?
 
     override func load() {
@@ -148,7 +153,8 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
         let list = (call.getArray("treatments") ?? []).compactMap { item -> NextTreatment? in
             guard let item = item as? JSObject, let date = item["date"] as? String else { return nil }
             let color = (item["color"] as? [Any] ?? []).compactMap { ($0 as? NSNumber)?.doubleValue }
-            return NextTreatment(name: locked ? "" : item["name"] as? String ?? "", date: date, color: color)
+            return NextTreatment(id: (item["id"] as? NSNumber)?.doubleValue, name: locked ? "" : item["name"] as? String ?? "",
+                                 date: date, then: item["then"] as? String, color: color)
         }
         do {
             if list != NextTreatment.load() {
@@ -186,9 +192,40 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve(["saved": saved])
     }
 
+    // MARK: - Doses logged from a reminder
+
+    @objc func takenDoses(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { call.resolve(["doses": ReminderActions.load().map { ["id": $0.id, "medId": $0.medId, "ts": $0.ts] }]) }
+    }
+
+    /// The page has added these doses to the person's entries.
+    @objc func takenSaved(_ call: CAPPluginCall) {
+        let ids = (call.getArray("ids") ?? []).compactMap { ($0 as? NSNumber)?.doubleValue }
+        DispatchQueue.main.async {
+            do {
+                try ReminderActions.save(ReminderActions.load().filter { !ids.contains($0.id) })
+                call.resolve()
+            } catch { call.reject(error.localizedDescription) }
+        }
+    }
+
+    // MARK: - Printing
+
+    /// Apple's own print screen, which can also share the page as a PDF.
+    @objc func printPage(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [self] in
+            guard let html = call.getString("html"), printing == nil else { return call.reject("Nothing to print") }
+            let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 612, height: 792))
+            web.navigationDelegate = self
+            printing = web
+            printCall = call
+            web.loadHTMLString(html, baseURL: nil)
+        }
+    }
+
     // MARK: - Second copy of the entries
 
-    private static let folder = URL.applicationSupportDirectory.appending(path: "Entries", directoryHint: .isDirectory)
+    static let folder = URL.applicationSupportDirectory.appending(path: "Entries", directoryHint: .isDirectory)
     private static let file = folder.appending(path: "hrt-daily-v1.json")
 
     /// Apple doesn't allow health information in iCloud, so entries stay out of phone backups.
@@ -198,11 +235,15 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
         try url.setResourceValues(values)
     }
 
+    static func makeFolder() throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try leaveOutOfBackups(folder)
+    }
+
     @objc func keepCopy(_ call: CAPPluginCall) {
         guard let data = call.getString("data"), !data.isEmpty else { return call.reject("Nothing to save") }
         do {
-            try FileManager.default.createDirectory(at: Self.folder, withIntermediateDirectories: true)
-            try Self.leaveOutOfBackups(Self.folder)
+            try Self.makeFolder()
             try Data(data.utf8).write(to: Self.file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             let web = URL.libraryDirectory.appending(path: "WebKit", directoryHint: .isDirectory)
             if FileManager.default.fileExists(atPath: web.path) { try Self.leaveOutOfBackups(web) }
@@ -224,12 +265,41 @@ extension HrtDailyPlugin: UIDocumentPickerDelegate {
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finishSaving(false) }
 }
 
+extension HrtDailyPlugin: WKNavigationDelegate {
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard webView === printing, let call = printCall else { return }
+        let info = UIPrintInfo(dictionary: nil)
+        info.jobName = call.getString("name") ?? "HRT Daily"
+        info.outputType = .grayscale
+        let printer = UIPrintInteractionController.shared
+        printer.printInfo = info
+        let formatter = webView.viewPrintFormatter()
+        formatter.perPageContentInsets = UIEdgeInsets(top: 36, left: 36, bottom: 36, right: 36)
+        printer.printFormatter = formatter
+        let finish: UIPrintInteractionController.CompletionHandler = { [weak self] _, _, _ in
+            self?.printing = nil
+            self?.printCall = nil
+        }
+        // An iPad shows it as a bubble, which needs a place to point at.
+        if UIDevice.current.userInterfaceIdiom == .pad, let page = bridge?.viewController?.view {
+            printer.present(from: CGRect(x: page.bounds.midX, y: page.bounds.midY, width: 1, height: 1), in: page, animated: true, completionHandler: finish)
+        } else {
+            printer.present(animated: true, completionHandler: finish)
+        }
+        call.resolve()
+    }
+}
+
 class HrtDailyViewController: CAPBridgeViewController {
     let plugin = HrtDailyPlugin()
 
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(plugin)
+        ReminderActions.shared.listen(for: plugin)
         #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-remindSoon") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 8) { ReminderActions.shared.remindSoon() }
+        }
         // Used by the automatic test: pretend iOS cleared the web view's storage.
         if ProcessInfo.processInfo.arguments.contains("-clearWebStorage") {
             webView?.configuration.userContentController.addUserScript(

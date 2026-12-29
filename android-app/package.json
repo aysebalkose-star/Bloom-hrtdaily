@@ -7,7 +7,7 @@
     "build:web": "node build-web.mjs",
     "sync": "node build-web.mjs && cap sync android",
     "sync:ios": "node build-web.mjs ios && cap sync ios",
-    "test": "node --test test/reminders.test.js test/reviews.test.js test/backup.test.js"
+    "test": "node --test test/reminders.test.js test/reviews.test.js test/backup.test.js test/summary.test.js"
   },
   "dependencies": {
     "@capacitor/android": "^9.2.1",
