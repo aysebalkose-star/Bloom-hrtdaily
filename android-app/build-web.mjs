@@ -35,11 +35,11 @@ const scripts = {
   'cap-notifications.js': '@capacitor/local-notifications/dist/plugin.js',
 };
 for (const [to, from] of Object.entries(scripts)) cpSync(join(mods, from), join(out, to));
-for (const f of ['reminders.js', 'native.js']) cpSync(join(here, 'web', f), join(out, f));
+for (const f of ['reminders.js', 'reviews.js', 'native.js']) cpSync(join(here, 'web', f), join(out, f));
 for (const f of ['support.js', 'paywall.js', 'icon-192.png']) cpSync(join(root, f), join(out, f));
 
 swap('<script src="./support.js"></script>',
-  [...Object.keys(scripts), 'reminders.js', 'native.js'].map(f => `<script src="./${f}"></script>`).join('\n') +
+  [...Object.keys(scripts), 'reminders.js', 'reviews.js', 'native.js'].map(f => `<script src="./${f}"></script>`).join('\n') +
   `\n<script>window.__resources = ${JSON.stringify(resources)};</script>\n<script src="./support.js"></script>`);
 
 // Fonts from inside the app. The names stay the same, so no styles change.
@@ -64,12 +64,14 @@ if (ios) {
   // Keeps scrolled text from showing behind the clock, and buttons from being selected like text on a web page.
   swap("  *{box-sizing:border-box;", "  body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:oklch(98.6% 0.007 245);z-index:30;}\n  body{-webkit-user-select:none;-webkit-touch-callout:none;} input,textarea{-webkit-user-select:text;}\n  *{box-sizing:border-box;");
 } else swap(', viewport-fit=cover', '');
-for (const page of ['blog', 'notify', 'privacy']) swap(`href="./${page}.html"`, `href="https://hrtdaily.com/${page}.html"`);
+for (const page of ['blog', 'notify']) swap(`href="./${page}.html"`, `href="https://hrtdaily.com/${page}.html"`); // hidden in the phone apps
+// A page with no prices or shop links: the stores don't let an app lead people to another way of paying.
+swap('href="./privacy.html"', 'href="https://hrtdaily.com/phone-app.html#privacy"');
 
 const leftover = html.match(/(src|href)="\.\/[^"]+\.html"|fonts\.googleapis|serviceWorker/);
 if (leftover) throw new Error(`Website-only code is still in the phone app: ${leftover[0]}`);
-// The website's checkout isn't used in the iPhone app, and Apple doesn't want apps leading people to one.
-if (ios) {
+// The website's checkout isn't used in the phone apps, and the stores don't want apps leading people to one.
+{
   const checkout = /https:\/\/payhip\.com\/[\w/]+/g;
   html = html.replace(checkout, '');
   writeFileSync(join(out, 'paywall.js'), readFileSync(join(out, 'paywall.js'), 'utf8').replace(checkout, ''));

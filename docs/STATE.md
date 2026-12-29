@@ -55,7 +55,7 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 
 | Service | Role | State |
 |---|---|---|
-| Android app | `android-app/`, `.github/workflows/android.yml` | ◐ | Capacitor shell around `app.html` with on-phone reminders; test build made by GitHub Actions. **Not on Google Play; no way to buy inside it yet** |
+| Android app | `android-app/`, `.github/workflows/android.yml` | ◐ | Capacitor shell around `app.html` with on-phone reminders, a monthly Google Play subscription and Google's own review prompt. Tested on an emulator with a pretend store. **Not on Google Play; the real purchase is untried** |
 | iPhone app | `android-app/ios/`, `.github/workflows/ios.yml` | ◐ | Same Capacitor project as Android, plus Apple's tab bar, a Face ID lock, a Home Screen widget and a monthly subscription through Apple (StoreKit). Tested on a simulated iPhone only. **Not in the App Store; needs an Apple Developer account and the subscription set up there** |
 
 **On the shelf — available, would help ○** — not yet wired in:
@@ -141,7 +141,7 @@ Ordered by value-for-effort. Each is a small, self-contained PR.
 5. **○→✅ L5 Dependabot.** Add `.github/dependabot.yml`. _Trivial._
 6. **○ L3 optional passcode / WebAuthn.** Only if the shared-device risk matters to you. _Larger._
 7. **○ LC-6 analytics.** On hold by owner decision (2026-12-26). Four-week marketing plan: `marketing/FOUR-WEEK-PLAN.md`.
-8. **◐ Google Play.** The Android app is built (`android-app/`). Left: developer account, how to charge, signing key, store listing (`PLAY.md`). _Larger._
+8. **◐ Google Play.** The Android app is built (`android-app/`). Left: see "Before Google Play" in `android-app/README.md`, then the store listing. _Larger._
 9. **◐ App Store.** The iPhone app is built (`android-app/ios/`). Left: see "Before the App Store" in `android-app/README.md`. _Larger._
 
 ---

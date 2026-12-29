@@ -20,7 +20,7 @@
   var pending = null;
   var NATIVE = !!window.hrtdNative; // Android and iPhone apps: no price or outside checkout, because the stores have their own rules for selling
   var STORE = NATIVE && window.hrtdNative.store; // phone apps: a monthly subscription through the phone's own store
-  var CODES = !(NATIVE && window.hrtdNative.ios); // Apple doesn't allow unlock codes
+  var CODES = !NATIVE; // Apple doesn't allow unlock codes, and Google's rules don't clearly allow them
 
   function medCount(raw) { try { var d = JSON.parse(raw); return (d && Array.isArray(d.meds)) ? d.meds.length : 0; } catch (e) { return 0; } }
 
@@ -69,13 +69,12 @@
       (STORE ?
       '<p style="font-size:16px;font-weight:700;color:#22364F;margin:0 0 10px;">HRT Daily Unlimited, monthly subscription</p>' +
       '<button id="hrtd-buy" disabled style="width:100%;border:none;background:#3A6EA8;color:#fff;font-weight:700;font-size:17px;padding:15px;border-radius:14px;box-shadow:0 8px 22px rgba(58,110,168,0.3);cursor:pointer;">Subscribe</button>' +
-      '<p style="font-size:13px;color:#5A6B80;line-height:1.5;margin:10px 0 0;">It renews every month until you cancel. You can cancel in the subscriptions list of your ' + STORE.account + ', at least a day before it renews. <a href="' + STORE.terms + '" target="_blank">Terms of use</a> · <a href="https://hrtdaily.com/privacy.html" target="_blank">Privacy policy</a></p>' +
+      '<p style="font-size:13px;color:#5A6B80;line-height:1.5;margin:10px 0 0;">It renews every month until you cancel. You can cancel in the subscriptions list of your ' + STORE.account + ', at least a day before it renews. <a href="' + STORE.terms + '" target="_blank">Terms of use</a> · <a href="https://hrtdaily.com/phone-app.html#privacy" target="_blank">Privacy policy</a></p>' +
       '<div id="hrtd-msg" role="status" style="font-size:15px;color:#33465C;line-height:1.5;margin-top:12px;"></div>' +
       '<button id="hrtd-restore" style="width:100%;margin-top:12px;border:1.5px solid #CBDBEC;background:#fff;color:#3A6EA8;font-weight:700;font-size:16px;padding:13px;border-radius:12px;cursor:pointer;">Restore subscription</button>' :
-      NATIVE ? '<p style="font-size:15px;color:#5A6B80;line-height:1.5;margin:0 0 18px;">Buying isn\'t available in the Android app yet. If you already have lifetime access, enter your code below.</p>' :
       '<a href="' + BUY_URL + '" target="_blank" rel="noopener" style="display:block;background:#3A6EA8;color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:15px;border-radius:14px;box-shadow:0 8px 22px rgba(58,110,168,0.3);">Get lifetime access · $39</a>' +
       '<p style="font-size:13px;color:#9DB0C2;margin:10px 0 18px;">One-time payment · yours for life · private &amp; offline</p>') +
-      (!CODES ? '' : '<div style="border-top:1px solid #DCE7F2;padding-top:16px;text-align:left;">' +
+      (!CODES ? '' : '<div style="border-top:1px solid #DCE7F2;margin-top:18px;padding-top:16px;text-align:left;">' +
         '<label style="font-size:13px;font-weight:700;color:#64788C;text-transform:uppercase;letter-spacing:0.04em;">Already purchased? Enter your code</label>' +
         '<input id="hrtd-code" type="text" autocomplete="off" placeholder="Your unlock code" style="width:100%;box-sizing:border-box;margin-top:8px;padding:13px 14px;border:1.5px solid #CBDBEC;border-radius:12px;font-size:16px;color:#22364F;background:#fff;">' +
         '<div id="hrtd-err" style="color:#C2410C;font-size:13px;margin-top:8px;display:none;">That code didn\'t match — check your welcome email and try again.</div>' +

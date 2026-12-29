@@ -6,7 +6,7 @@
 >
 > Google's rules checked on 27 December 2026:
 > - Personal developer accounts made after 13 Nov 2023 need [12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465) before launch.
-> - ["Health apps, such as Medical apps"](https://support.google.com/googleplay/android-developer/answer/10788890) need an Organization account. Whether a personal tracker counts is unclear; ask Play support before paying for an account.
+> - ["Health apps, such as Medical apps"](https://support.google.com/googleplay/android-developer/answer/10788890) need an Organization account. Whether a personal tracker counts is unclear; ask Play support before paying for an account. The [health declaration](https://support.google.com/googleplay/android-developer/answer/14738291) lists medication reminders under "Medical", which points towards needing one.
 > - The [health policy](https://support.google.com/googleplay/android-developer/answer/16679511) needs a health declaration, a privacy policy linked in the app, and a "not a medical device" line in the description.
 > - New apps must [target Android 16 (API 36) or higher](https://support.google.com/googleplay/android-developer/answer/11926878). This one targets 37.
 
