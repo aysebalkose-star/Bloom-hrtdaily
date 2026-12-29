@@ -12,6 +12,7 @@ jobs:
   build:
     strategy:
       fail-fast: false
+      max-parallel: 1 # GitHub gives this repository one Mac at a time, and drops a job that waits 15 minutes for one
       matrix:
         # The app is made for iPhone, but Apple reviews iPhone apps on iPads too (rule 2.4.1).
         device: [iPhone, iPad]
