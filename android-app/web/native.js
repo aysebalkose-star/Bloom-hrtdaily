@@ -100,7 +100,9 @@
       return new Promise(function (resolve, reject) {
         var old = document.getElementById('hrtd-file'); if (old) old.remove();
         var input = document.createElement('input');
-        input.id = 'hrtd-file'; input.type = 'file'; input.style.display = 'none'; // no "accept": some phones grey out .json files with it
+        input.id = 'hrtd-file'; input.type = 'file'; input.style.display = 'none';
+        // Without this an iPhone offers the photo library too. Not on Android, where some phones then grey out .json files.
+        if (IOS) input.accept = '.json,application/json';
         input.addEventListener('change', function () {
           var file = input.files[0]; input.remove();
           if (!file) return resolve(null);

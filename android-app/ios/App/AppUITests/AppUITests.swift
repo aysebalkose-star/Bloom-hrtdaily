@@ -21,7 +21,7 @@ final class AppUITests: XCTestCase {
         let labels = try? NSRegularExpression(pattern: "label: '([^']+)'")
         let found = labels?.matches(in: text as String, range: NSRange(location: 0, length: text.length)) ?? []
         let words = found.map { text.substring(with: $0.range(at: 1)) }.joined(separator: " | ")
-        return "On screen: \(words.prefix(2000))"
+        return "On screen: \(words.suffix(3000))" // the end, because sheets come last
     }
 
     func find(_ label: String, in type: XCUIElement.ElementType = .any) -> XCUIElement {
@@ -171,8 +171,16 @@ final class AppUITests: XCTestCase {
         save.tap()
         see("Backup saved.")
         tap("Open a backup")
+        XCTAssertFalse(app.buttons["Photo Library"].waitForExistence(timeout: 3), "A backup isn't a photo")
         let file = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'HRT-Daily-backup'")).firstMatch
-        if !file.waitForExistence(timeout: 30) { shot("failed"); XCTFail("No backup to open. \(onScreen)") }
+        // The list of recent files can be empty for a while, so look in the folder it was saved to, the way a person would.
+        if !file.waitForExistence(timeout: 10) {
+            for place in ["Browse", "Browse", "On My iPhone", "On My iPad"] {
+                let button = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", place)).firstMatch
+                if !file.exists && button.waitForExistence(timeout: 5) && button.isHittable { button.tap(); sleep(2) }
+            }
+        }
+        if !file.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No backup to open. \(onScreen)") }
         sleep(1)
         file.tap()
         see("Backup from")

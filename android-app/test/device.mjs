@@ -19,7 +19,20 @@ async function until(what, fn, secs = 60) {
 }
 const alarms = () => (sh('dumpsys alarm').match(new RegExp(`(RTC_WAKEUP|RTC|type=0)[^\\n]*${PKG}`, 'g')) || []).length;
 const launch = () => sh(`am start -W -n ${PKG}/com.hrtdaily.app.MainActivity`);
-async function page() { const [device] = await _android.devices(); device.setDefaultTimeout(30000); return (await device.webView({ pkg: PKG })).page(); }
+// Waits for a page that answers: just after the app was wiped or restarted, the old one can still be listed.
+async function page() {
+  const [device] = await _android.devices(); device.setDefaultTimeout(30000);
+  return until('the app is open', async () => {
+    const found = await (await device.webView({ pkg: PKG }, { timeout: 5000 })).page();
+    await found.evaluate(() => document.readyState);
+    return found;
+  }, 30);
+}
+// Parts that don't depend on each other: if one fails, the rest still run, and the test fails at the end.
+const failed = [];
+async function part(name, run) {
+  try { await run(); } catch (e) { failed.push(name); console.error(`FAILED PART: ${name}\n${e.stack}`); shot(`failed-${name}`); sh('input keyevent BACK'); await sleep(1500); }
+}
 function tap(label) {
   sh('uiautomator dump /sdcard/u.xml');
   const m = sh('cat /sdcard/u.xml').match(new RegExp(`text="${label}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
@@ -71,12 +84,12 @@ await p.getByRole('button', { name: /^Subscribe/ }).click();
 await sleep(1000); shot('4b-pretend-store');
 await until('subscribing', () => tap('SUBSCRIBE') || tap('Subscribe'), 20);
 await until('the waiting treatment is added', async () => await meds() === 2, 20);
-await p.getByRole('button', { name: 'More' }).click();
+await p.getByRole('button', { name: 'More', exact: true }).click();
 await p.getByRole('button', { name: 'Manage your subscription' }).click();
 await until('ending the subscription', () => tap('END IT') || tap('End it'), 20);
 await p.getByRole('button', { name: 'Unlock more treatments' }).waitFor();
 assert.equal(await meds(), 2, 'everything entered is kept');
-await p.getByRole('button', { name: 'Today' }).click();
+await p.getByRole('button', { name: 'Today', exact: true }).click();
 await addTreatment('Third treatment');
 await p.getByRole('button', { name: /^Subscribe/ }).waitFor();
 assert.equal(await meds(), 2, 'no more can be added');
@@ -102,12 +115,12 @@ console.log('ok: asks for a review once');
 // A new phone: save a backup, wipe the app, and open the backup.
 const entries = () => p.evaluate(() => { const d = JSON.parse(localStorage.getItem('hrt-daily-v1') || '{}'); return JSON.stringify([d.meds, d.logs, d.symptoms, d.journal, d.care]); });
 const before = await entries();
-await p.getByRole('button', { name: 'More' }).click();
+await p.getByRole('button', { name: 'More', exact: true }).click();
 await p.getByRole('button', { name: 'Save a backup' }).click();
 await sleep(2000); shot('6c-save-backup');
 await until('choosing where to save', () => tap('SAVE') || tap('Save'), 20);
 await p.getByText('Backup saved.').waitFor(); shot('6d-backup-saved');
-sh(`pm clear ${PKG}`); launch(); p = await page();
+sh(`pm clear ${PKG}`); await sleep(3000); launch(); await sleep(2000); p = await page();
 await p.getByRole('button', { name: /Moving from another phone/ }).click();
 await p.getByRole('button', { name: 'Open a backup' }).click();
 await until('choosing the backup file', () => tap('HRT-Daily-backup-[-0-9]+\\.json'), 30);
@@ -119,23 +132,30 @@ assert.equal(await p.locator('#hrtd-paywall').count(), 0, 'no payment needed to 
 await until('reminders are set again', alarms, 20);
 
 // The Home Screen widget, added from the app.
-await p.getByRole('button', { name: 'More' }).click();
+await part('widget', async () => {
+await p.getByRole('button', { name: 'More', exact: true }).click();
 await p.getByRole('button', { name: 'Add the widget' }).click();
 await sleep(1500); shot('6f-add-widget');
 await until('adding the widget', () => tap('Add to home screen') || tap('Add automatically') || tap('Add to Home screen') || tap('ADD AUTOMATICALLY'), 20);
 sh('input keyevent HOME');
 await until('the widget shows the treatment', () => /Next treatment[^]*Estradiol patch/.test(screen()), 30);
 shot('6g-widget');
+});
 
 // The summary for an appointment, on Android's print screen.
+await part('summary', async () => {
 launch(); p = await page();
-await p.getByRole('button', { name: 'More' }).click();
+await p.getByRole('button', { name: 'More', exact: true }).click();
 await p.getByRole('button', { name: 'Make my summary' }).click();
 await until('the print screen', () => /com.android.printspooler/.test(screen()), 30);
 await sleep(4000); shot('6h-summary');
 sh('input keyevent BACK'); await sleep(2000);
+});
 
 // The lock. The emulator has a PIN instead of a finger.
+launch(); p = await page();
+await p.getByRole('button', { name: 'More', exact: true }).click();
+await part('lock', async () => {
 const pin = async () => { await sleep(2500); sh('input text 1234'); sh('input keyevent ENTER'); await sleep(2500); };
 const lock = () => p.getByRole('switch', { name: /Lock with/ });
 assert.equal(await lock().count(), 0, 'no lock offered on a phone without a screen lock');
@@ -154,7 +174,9 @@ await until('tapping Unlock', () => tap('Unlock'), 10); await pin();
 await until('it opens with the PIN', () => { const s = screen(); return /Treatment reminders/.test(s) && !/HRT Daily is locked/.test(s); }, 20);
 await lock().click(); await pin();
 await until('the lock turns off', async () => await lock().getAttribute('aria-checked') === 'false', 20);
+});
 sh('locksettings clear --old 1234');
+launch(); p = await page();
 const dosesBefore = await doses();
 
 adb('reboot'); await sleep(5000); adb('wait-for-device');
@@ -171,13 +193,16 @@ sh('wm dismiss-keyguard; input keyevent WAKEUP'); sh('cmd statusbar expand-notif
 await until('tapping Taken', () => tap('Taken') || tap('TAKEN'), 20);
 await until('the reminder goes away', () => !/You have something due today/.test(sh('dumpsys notification --noredact').split('Historical')[0].split('mArchive')[0]), 20);
 sh('cmd statusbar collapse'); sh('input keyevent HOME');
-await until('the widget moves on to the next date', () => { const s = screen(); return /Estradiol patch/.test(s) && !/"(Today|Overdue)"/.test(s); }, 20);
-shot('7b-widget-after-taken');
+await part('widget-after-taken', async () => {
+  if (!/Next treatment/.test(screen())) { sh('input swipe 900 1100 150 1100 200'); await sleep(1500); } // Android put it on the second Home Screen page
+  await until('the widget moves on to the next date', () => { const s = screen(); return /Estradiol patch/.test(s) && !/"(Today|Overdue)"/.test(s); }, 20);
+  shot('7b-widget-after-taken');
+});
 
 launch(); p = await page();
 await p.getByText('Recent doses').waitFor();
 assert.ok(await p.getByRole('button', { name: 'New patch' }).count() > 0, 'data is still there');
 await until('the dose from the reminder is logged once', async () => await doses() === dosesBefore + 1, 20);
 await sleep(1000); shot('8-after-restart');
-console.log('All checks passed');
-process.exit();
+console.log(failed.length ? `Failed: ${failed.join(', ')}` : 'All checks passed');
+process.exit(failed.length ? 1 : process.exitCode);
