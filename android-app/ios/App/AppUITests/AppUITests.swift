@@ -15,6 +15,15 @@ final class AppUITests: XCTestCase {
         add(picture)
     }
 
+    /// The words on screen, for the log, because the pictures can't always be opened.
+    var onScreen: String {
+        let text = app.debugDescription as NSString
+        let labels = try? NSRegularExpression(pattern: "label: '([^']+)'")
+        let found = labels?.matches(in: text as String, range: NSRange(location: 0, length: text.length)) ?? []
+        let words = found.map { text.substring(with: $0.range(at: 1)) }.joined(separator: " | ")
+        return "On screen: \(words.prefix(2000))"
+    }
+
     func find(_ label: String, in type: XCUIElement.ElementType = .any) -> XCUIElement {
         app.webViews.descendants(matching: type).matching(NSPredicate(format: "label CONTAINS %@", label)).firstMatch
     }
@@ -22,21 +31,21 @@ final class AppUITests: XCTestCase {
     @discardableResult
     func see(_ label: String, _ why: String = "", timeout: TimeInterval = 20) -> XCUIElement {
         let element = find(label)
-        if !element.waitForExistence(timeout: timeout) { shot("failed"); XCTFail("Never saw \"\(label)\" \(why)") }
+        if !element.waitForExistence(timeout: timeout) { shot("failed"); XCTFail("Never saw \"\(label)\" \(why). \(onScreen)") }
         return element
     }
 
     /// Apple's tab bar at the bottom.
     func openTab(_ name: String) {
         let button = app.tabBars.buttons[name]
-        if !button.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No tab \"\(name)\"") }
+        if !button.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No tab \"\(name)\". \(onScreen)") }
         button.tap()
         sleep(1)
     }
 
     func tap(_ label: String, in type: XCUIElement.ElementType = .button) {
         let element = find(label, in: type)
-        if !element.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No button \"\(label)\"") }
+        if !element.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No button \"\(label)\". \(onScreen)") }
         // The page scrolls behind the tab bar, so bring the button out from under it first.
         let bar = app.tabBars.firstMatch
         // On an iPad the app sits in a smaller window, so drag on the page itself, in short steps.
