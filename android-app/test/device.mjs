@@ -28,6 +28,11 @@ async function page() {
     return found;
   }, 30);
 }
+// Parts that don't depend on each other: if one fails, the rest still run, and the test fails at the end.
+const failed = [];
+async function part(name, run) {
+  try { await run(); } catch (e) { failed.push(name); console.error(`FAILED PART: ${name}\n${e.stack}`); shot(`failed-${name}`); sh('input keyevent BACK'); await sleep(1500); }
+}
 function tap(label) {
   sh('uiautomator dump /sdcard/u.xml');
   const m = sh('cat /sdcard/u.xml').match(new RegExp(`text="${label}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
@@ -127,6 +132,7 @@ assert.equal(await p.locator('#hrtd-paywall').count(), 0, 'no payment needed to 
 await until('reminders are set again', alarms, 20);
 
 // The Home Screen widget, added from the app.
+await part('widget', async () => {
 await p.getByRole('button', { name: 'More', exact: true }).click();
 await p.getByRole('button', { name: 'Add the widget' }).click();
 await sleep(1500); shot('6f-add-widget');
@@ -134,16 +140,22 @@ await until('adding the widget', () => tap('Add to home screen') || tap('Add aut
 sh('input keyevent HOME');
 await until('the widget shows the treatment', () => /Next treatment[^]*Estradiol patch/.test(screen()), 30);
 shot('6g-widget');
+});
 
 // The summary for an appointment, on Android's print screen.
+await part('summary', async () => {
 launch(); p = await page();
 await p.getByRole('button', { name: 'More', exact: true }).click();
 await p.getByRole('button', { name: 'Make my summary' }).click();
 await until('the print screen', () => /com.android.printspooler/.test(screen()), 30);
 await sleep(4000); shot('6h-summary');
 sh('input keyevent BACK'); await sleep(2000);
+});
 
 // The lock. The emulator has a PIN instead of a finger.
+launch(); p = await page();
+await p.getByRole('button', { name: 'More', exact: true }).click();
+await part('lock', async () => {
 const pin = async () => { await sleep(2500); sh('input text 1234'); sh('input keyevent ENTER'); await sleep(2500); };
 const lock = () => p.getByRole('switch', { name: /Lock with/ });
 assert.equal(await lock().count(), 0, 'no lock offered on a phone without a screen lock');
@@ -162,7 +174,9 @@ await until('tapping Unlock', () => tap('Unlock'), 10); await pin();
 await until('it opens with the PIN', () => { const s = screen(); return /Treatment reminders/.test(s) && !/HRT Daily is locked/.test(s); }, 20);
 await lock().click(); await pin();
 await until('the lock turns off', async () => await lock().getAttribute('aria-checked') === 'false', 20);
+});
 sh('locksettings clear --old 1234');
+launch(); p = await page();
 const dosesBefore = await doses();
 
 adb('reboot'); await sleep(5000); adb('wait-for-device');
@@ -179,13 +193,15 @@ sh('wm dismiss-keyguard; input keyevent WAKEUP'); sh('cmd statusbar expand-notif
 await until('tapping Taken', () => tap('Taken') || tap('TAKEN'), 20);
 await until('the reminder goes away', () => !/You have something due today/.test(sh('dumpsys notification --noredact').split('Historical')[0].split('mArchive')[0]), 20);
 sh('cmd statusbar collapse'); sh('input keyevent HOME');
-await until('the widget moves on to the next date', () => { const s = screen(); return /Estradiol patch/.test(s) && !/"(Today|Overdue)"/.test(s); }, 20);
-shot('7b-widget-after-taken');
+await part('widget-after-taken', async () => {
+  await until('the widget moves on to the next date', () => { const s = screen(); return /Estradiol patch/.test(s) && !/"(Today|Overdue)"/.test(s); }, 20);
+  shot('7b-widget-after-taken');
+});
 
 launch(); p = await page();
 await p.getByText('Recent doses').waitFor();
 assert.ok(await p.getByRole('button', { name: 'New patch' }).count() > 0, 'data is still there');
 await until('the dose from the reminder is logged once', async () => await doses() === dosesBefore + 1, 20);
 await sleep(1000); shot('8-after-restart');
-console.log('All checks passed');
-process.exit();
+console.log(failed.length ? `Failed: ${failed.join(', ')}` : 'All checks passed');
+process.exit(failed.length ? 1 : process.exitCode);

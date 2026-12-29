@@ -1,7 +1,7 @@
 name: iPhone app
 on:
   pull_request:
-    paths: ['android-app/**', '!android-app/android/**', 'app.html', 'paywall.js', 'support.js', '.github/workflows/ios.yml']
+    paths: ['android-app/**', '!android-app/android/**', '!android-app/test/device.mjs', 'app.html', 'paywall.js', 'support.js', '.github/workflows/ios.yml']
   workflow_dispatch:
 permissions:
   contents: read
