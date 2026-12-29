@@ -19,7 +19,15 @@ async function until(what, fn, secs = 60) {
 }
 const alarms = () => (sh('dumpsys alarm').match(new RegExp(`(RTC_WAKEUP|RTC|type=0)[^\\n]*${PKG}`, 'g')) || []).length;
 const launch = () => sh(`am start -W -n ${PKG}/com.hrtdaily.app.MainActivity`);
-async function page() { const [device] = await _android.devices(); device.setDefaultTimeout(30000); return (await device.webView({ pkg: PKG })).page(); }
+// Waits for a page that answers: just after the app was wiped or restarted, the old one can still be listed.
+async function page() {
+  const [device] = await _android.devices(); device.setDefaultTimeout(30000);
+  return until('the app is open', async () => {
+    const found = await (await device.webView({ pkg: PKG }, { timeout: 5000 })).page();
+    await found.evaluate(() => document.readyState);
+    return found;
+  }, 30);
+}
 function tap(label) {
   sh('uiautomator dump /sdcard/u.xml');
   const m = sh('cat /sdcard/u.xml').match(new RegExp(`text="${label}"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"`));
@@ -107,7 +115,7 @@ await p.getByRole('button', { name: 'Save a backup' }).click();
 await sleep(2000); shot('6c-save-backup');
 await until('choosing where to save', () => tap('SAVE') || tap('Save'), 20);
 await p.getByText('Backup saved.').waitFor(); shot('6d-backup-saved');
-sh(`pm clear ${PKG}`); launch(); p = await page();
+sh(`pm clear ${PKG}`); await sleep(3000); launch(); await sleep(2000); p = await page();
 await p.getByRole('button', { name: /Moving from another phone/ }).click();
 await p.getByRole('button', { name: 'Open a backup' }).click();
 await until('choosing the backup file', () => tap('HRT-Daily-backup-[-0-9]+\\.json'), 30);
