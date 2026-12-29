@@ -171,6 +171,7 @@ final class AppUITests: XCTestCase {
         save.tap()
         see("Backup saved.")
         tap("Open a backup")
+        XCTAssertFalse(app.buttons["Photo Library"].waitForExistence(timeout: 3), "A backup isn't a photo")
         let file = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'HRT-Daily-backup'")).firstMatch
         if !file.waitForExistence(timeout: 30) { shot("failed"); XCTFail("No backup to open. \(onScreen)") }
         sleep(1)
