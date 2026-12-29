@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 process.env.TZ = 'Europe/London';
-const { build, datesFor, dayKey } = require('../web/reminders.js');
+const { build, datesFor, dayKey, nextDay } = require('../web/reminders.js');
 
 const now = new Date('2026-03-10T08:00:00');
 const ts = s => new Date(s).getTime();
@@ -54,4 +54,26 @@ test('stays under Android\'s alarm limit', () => {
   const out = build({ meds, logs: meds.map(m => ({ medId: m.id, ts: ts('2026-03-09T09:00') })), care: { reminders: { on: true, times } } }, now);
   assert.ok(out.length <= 400);
   assert.equal(new Set(out.map(n => n.id)).size, out.length);
+});
+test('iPhone: keeps the soonest 64 and the last one says to open the app', () => {
+  const meds = [{ id: 1, name: 'A', interval: 1 }, { id: 2, name: 'B', interval: 1 }, { id: 3, name: 'Pellet', interval: 84 }];
+  const data = { meds, logs: meds.map(m => ({ medId: m.id, ts: ts('2026-03-09T07:00') })), care: { reminders: { on: true, times: { 1: '09:00', 2: '20:00', 3: '10:00' } } } };
+  const out = build(data, now, 64);
+  assert.equal(out.length, 64);
+  assert.equal(dayKey(out[63].at), '2026-04-10');
+  assert.match(out[63].body, /Open HRT Daily to keep/);
+  assert.ok(out.slice(0, 63).every(n => !/Open HRT/.test(n.body)));
+  const few = build(make({}, ['2026-03-09T08:00']), now, 64);
+  assert.equal(few.length, 64);
+  const planned = build(make({ planned: ['2026-03-12', '2026-03-15'] }, ['2026-03-09T08:00']), now, 64);
+  assert.equal(planned.length, 2);
+  assert.ok(planned.every(n => !/Open HRT/.test(n.body)));
+});
+test('widget: next day is planned, counted from the last dose, or overdue', () => {
+  const at = data => nextDay(data, data.meds[0], now);
+  assert.equal(at(make({ interval: 3.5 }, ['2026-03-10T07:00'])), '2026-03-13');
+  assert.equal(at(make({ interval: 1 }, ['2026-03-05T09:00'])), '2026-03-06');
+  assert.equal(at(make({ planned: ['2026-03-10', '2026-03-15'] }, ['2026-03-09T08:00'])), '2026-03-10');
+  assert.equal(at(make({ planned: ['2026-03-10', '2026-03-15'] }, ['2026-03-10T07:00'])), '2026-03-15');
+  assert.equal(at(make({ interval: 1 }, [])), null);
 });

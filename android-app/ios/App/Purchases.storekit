@@ -1,0 +1,43 @@
+{
+  "identifier": "7E0C5A31",
+  "nonRenewingSubscriptions": [],
+  "products": [],
+  "settings": {
+    "_locale": "en_US",
+    "_storefront": "USA"
+  },
+  "subscriptionGroups": [
+    {
+      "id": "5D4E3F21",
+      "localizations": [],
+      "name": "HRT Daily Unlimited",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "7.00",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6A1B2C3D",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Track as many treatments as you need",
+              "displayName": "HRT Daily Unlimited",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.hrtdaily.app.unlimited.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Unlimited monthly",
+          "subscriptionGroupID": "5D4E3F21",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

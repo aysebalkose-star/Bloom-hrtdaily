@@ -1,10 +1,12 @@
-// Turns the website's app (../app.html) into the files bundled inside the Android app.
+// Turns the website's app (../app.html) into the files bundled inside the phone apps.
+// `node build-web.mjs ios` builds the iPhone version, which leaves room for the notch and home bar.
 // There is one app to maintain: edit ../app.html, then run `npm run sync`.
 // Every replacement must match exactly once, so a change to app.html that breaks this fails loudly.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const ios = process.argv[2] === 'ios';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..'), out = join(here, 'www'), mods = join(here, 'node_modules');
 rmSync(out, { recursive: true, force: true });
@@ -56,10 +58,21 @@ html = html.replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>/, '<link
 // Website-only parts: installing from the browser, offline cache, drawing under the status bar.
 swap("<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));</script>", '');
 swap('<link rel="manifest" href="./manifest.webmanifest">', '');
-swap(', viewport-fit=cover', '');
+if (ios) {
+  swap('padding:28px 22px 100px 22px;', 'padding:calc(28px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom)) 22px;');
+  html = html.replaceAll('padding:26px 22px 34px 22px;', 'padding:26px 22px calc(34px + env(safe-area-inset-bottom)) 22px;');
+  // Keeps scrolled text from showing behind the clock, and buttons from being selected like text on a web page.
+  swap("  *{box-sizing:border-box;", "  body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:oklch(98.6% 0.007 245);z-index:30;}\n  body{-webkit-user-select:none;-webkit-touch-callout:none;} input,textarea{-webkit-user-select:text;}\n  *{box-sizing:border-box;");
+} else swap(', viewport-fit=cover', '');
 for (const page of ['blog', 'notify', 'privacy']) swap(`href="./${page}.html"`, `href="https://hrtdaily.com/${page}.html"`);
 
 const leftover = html.match(/(src|href)="\.\/[^"]+\.html"|fonts\.googleapis|serviceWorker/);
-if (leftover) throw new Error(`Website-only code is still in the Android app: ${leftover[0]}`);
+if (leftover) throw new Error(`Website-only code is still in the phone app: ${leftover[0]}`);
+// The website's checkout isn't used in the iPhone app, and Apple doesn't want apps leading people to one.
+if (ios) {
+  const checkout = /https:\/\/payhip\.com\/[\w/]+/g;
+  html = html.replace(checkout, '');
+  writeFileSync(join(out, 'paywall.js'), readFileSync(join(out, 'paywall.js'), 'utf8').replace(checkout, ''));
+}
 writeFileSync(join(out, 'index.html'), html);
 console.log('Built www/ from app.html');

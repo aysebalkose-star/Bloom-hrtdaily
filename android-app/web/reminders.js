@@ -60,19 +60,35 @@
     return out;
   }
 
-  /* Everything to schedule. Treatments due at the same moment share one notification. */
-  function build(data, now) {
+  /* The day a treatment is due next, as on the Today screen: the next planned date, else counted from the last dose.
+     Can be in the past, when it's overdue. */
+  function nextDay(data, med, now) {
+    var today = dayKey(now), last = null;
+    (data.logs || []).forEach(function (l) { if (l.medId === med.id && (last === null || l.ts > last)) last = l.ts; });
+    var doneToday = last !== null && dayKey(new Date(last)) === today;
+    var planned = (med.planned || []).filter(function (k) { return k > today || (k === today && !doneToday); }).sort();
+    if (planned.length) return planned[0];
+    return last !== null && med.interval > 0 ? dayKey(addInterval(last, med.interval)) : null;
+  }
+
+  /* Everything to schedule. Treatments due at the same moment share one notification.
+     iPhones keep only 64 notifications, so there `limit` is 64: the soonest ones are kept, and if
+     the list is full the last one asks the person to open the app, which plans the next batch. */
+  function build(data, now, limit) {
     var s = settings(data), meds = (data && data.meds) || [];
     if (!s.on || !meds.length) return [];
-    var per = Math.max(1, Math.min(MAX_PER_MED, Math.floor(MAX_PENDING / meds.length)));
+    var max = limit || MAX_PENDING;
+    var per = limit || Math.max(1, Math.min(MAX_PER_MED, Math.floor(MAX_PENDING / meds.length)));
     var byTime = {};
     meds.forEach(function (med) {
       datesFor(data, med, now, per).forEach(function (at) { (byTime[at.getTime()] = byTime[at.getTime()] || []).push(med.name); });
     });
-    return Object.keys(byTime).map(Number).sort(function (a, b) { return a - b; }).slice(0, MAX_PENDING).map(function (t, i) {
+    var out = Object.keys(byTime).map(Number).sort(function (a, b) { return a - b; }).slice(0, max).map(function (t, i) {
       return { id: FIRST_ID + i, at: new Date(t), title: 'HRT Daily', body: s.names ? 'Due today: ' + byTime[t].join(', ') : 'You have something due today.' };
     });
+    if (limit && out.length === limit) out[limit - 1].body += ' Open HRT Daily to keep your reminders coming.';
+    return out;
   }
 
-  return { build: build, datesFor: datesFor, timeFor: timeFor, dayKey: dayKey };
+  return { build: build, datesFor: datesFor, nextDay: nextDay, timeFor: timeFor, dayKey: dayKey };
 });

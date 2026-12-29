@@ -10,6 +10,6 @@ SELLING.md
 # Engineering docs (reference, not served)
 docs/
 
-# Android app source (built separately, not served)
+# Phone app source, Android and iPhone (built separately, not served)
 android-app/
 .github/
