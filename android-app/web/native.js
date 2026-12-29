@@ -59,6 +59,38 @@
       native.blocked = p.display !== 'granted';
     },
     timeFor: R.timeFor,
+    // The phone's own "save to" screen, so the person picks the place. True once saved, false if they back out.
+    saveBackup: function () {
+      var file = window.hrtdBackup.make(read(), new Date());
+      return Phone.saveFile({ name: file.name, type: 'application/json', text: file.text }).then(function (r) {
+        if (r.saved) localStorage.setItem('hrtd_backup_at', String(Date.now()));
+        return r.saved;
+      });
+    },
+    lastBackup: function () { return Number(localStorage.getItem('hrtd_backup_at')) || 0; },
+    // The phone's file picker. Gives the checked backup, or null if nothing was picked.
+    openBackup: function () {
+      return new Promise(function (resolve, reject) {
+        var old = document.getElementById('hrtd-file'); if (old) old.remove();
+        var input = document.createElement('input');
+        input.id = 'hrtd-file'; input.type = 'file'; input.style.display = 'none'; // no "accept": some phones grey out .json files with it
+        input.addEventListener('change', function () {
+          var file = input.files[0]; input.remove();
+          if (!file) return resolve(null);
+          if (file.size > 5e7) return resolve({ error: 'unreadable' });
+          file.text().then(function (text) { resolve(window.hrtdBackup.read(text)); }, reject);
+        });
+        input.addEventListener('cancel', function () { input.remove(); resolve(null); });
+        document.body.appendChild(input);
+        input.click();
+      });
+    },
+    // Straight to storage, past the one-treatment limit in paywall.js: people always keep what they've entered.
+    replaceAll: function (data) {
+      Storage.prototype.setItem.call(localStorage, 'hrt-daily-v1', JSON.stringify(data));
+      logCount = data.logs.length; logged = null; // these doses weren't logged just now, so no review request or tap
+      if (data.care.reminders && data.care.reminders.on) native.askPermission().then(native.sync);
+    },
     nextFor: function (data, med) { return R.datesFor(data, med, new Date(), 1)[0] || null; }
   };
   window.hrtdNative = native;

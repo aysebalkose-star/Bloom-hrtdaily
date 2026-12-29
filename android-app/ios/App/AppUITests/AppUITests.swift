@@ -160,6 +160,29 @@ final class AppUITests: XCTestCase {
         turnLock(on: false)
     }
 
+    /// Saves a backup with Apple's own screen, then opens it again.
+    func testKeepsABackup() throws {
+        app.launch()
+        openTab("More")
+        tap("Save a backup")
+        let save = app.buttons["Save"].firstMatch
+        if !save.waitForExistence(timeout: 30) { shot("failed"); XCTFail("No place to save. \(onScreen)") }
+        shot("11-save-backup")
+        save.tap()
+        see("Backup saved.")
+        tap("Open a backup")
+        let file = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'HRT-Daily-backup'")).firstMatch
+        if !file.waitForExistence(timeout: 30) { shot("failed"); XCTFail("No backup to open. \(onScreen)") }
+        sleep(1)
+        file.tap()
+        see("Backup from")
+        shot("12-open-backup")
+        tap("Use this backup")
+        see("Your entries are back")
+        openTab("Today")
+        see("Recent doses")
+    }
+
     /// Adds the widget the way a person does, and looks at it. Runs after testEverydayUse, which leaves a dose logged.
     func testWidget() throws {
         app.launch()

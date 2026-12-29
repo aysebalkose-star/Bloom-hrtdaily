@@ -13,7 +13,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const shot = n => { sh('screencap -p /sdcard/s.png'); adb('pull', '/sdcard/s.png', `screenshots/${n}.png`); console.log('screenshot', n); };
 async function until(what, fn, secs = 60) {
   for (let i = 0; i < secs; i++) { try { const v = await fn(); if (v) { console.log('ok:', what); return v; } } catch { /* not ready */ } await sleep(1000); }
-  shot('failed'); throw new Error('Never happened: ' + what);
+  shot('failed');
+  const seen = [...sh('uiautomator dump /sdcard/u.xml >/dev/null; cat /sdcard/u.xml').matchAll(/(?:text|content-desc)="([^"]+)"/g)].map(m => m[1]).join(' | ');
+  throw new Error(`Never happened: ${what}. On screen: ${seen.slice(0, 1500)}`);
 }
 const alarms = () => (sh('dumpsys alarm').match(new RegExp(`(RTC_WAKEUP|RTC|type=0)[^\\n]*${PKG}`, 'g')) || []).length;
 const launch = () => sh(`am start -W -n ${PKG}/com.hrtdaily.app.MainActivity`);
@@ -94,6 +96,25 @@ shot('6b-review'); await until('closing it', () => tap('CLOSE') || tap('Close'),
 await p.getByRole('button', { name: 'New patch' }).first().click(); await sleep(3000);
 assert.ok(!/review request can appear/.test(sh('uiautomator dump /sdcard/u.xml; cat /sdcard/u.xml')), 'asks once, not every time');
 console.log('ok: asks for a review once');
+
+// A new phone: save a backup, wipe the app, and open the backup.
+const entries = () => p.evaluate(() => { const d = JSON.parse(localStorage.getItem('hrt-daily-v1') || '{}'); return JSON.stringify([d.meds, d.logs, d.symptoms, d.journal, d.care]); });
+const before = await entries();
+await p.getByRole('button', { name: 'More' }).click();
+await p.getByRole('button', { name: 'Save a backup' }).click();
+await sleep(2000); shot('6c-save-backup');
+await until('choosing where to save', () => tap('SAVE') || tap('Save'), 20);
+await p.getByText('Backup saved.').waitFor(); shot('6d-backup-saved');
+sh(`pm clear ${PKG}`); launch(); p = await page();
+await p.getByRole('button', { name: /Moving from another phone/ }).click();
+await p.getByRole('button', { name: 'Open a backup' }).click();
+await until('choosing the backup file', () => tap('HRT-Daily-backup-[-0-9]+\\.json'), 30);
+await p.getByText('Backup from').waitFor(); await sleep(500); shot('6e-open-backup');
+await p.getByRole('button', { name: 'Use this backup' }).click();
+await until('Android asks to allow notifications again', () => tap('Allow'), 20);
+assert.equal(await entries(), before, 'everything comes back');
+assert.equal(await p.locator('#hrtd-paywall').count(), 0, 'no payment needed to get entries back');
+await until('reminders are set again', alarms, 20);
 
 adb('reboot'); await sleep(5000); adb('wait-for-device');
 await until('phone restarted', () => sh('getprop sys.boot_completed').trim() === '1', 150);

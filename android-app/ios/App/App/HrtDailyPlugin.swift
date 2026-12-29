@@ -21,11 +21,13 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "showTab", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "tapFeedback", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "askForReview", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "saveFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "lockInfo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setLock", returnType: CAPPluginReturnPromise)
     ]
     weak var tabs: TabsViewController?
     private var updates: Task<Void, Never>?
+    private var saving: (call: CAPPluginCall, folder: URL)?
 
     override func load() {
         // Renewals, refunds, and purchases approved later or made on another device.
@@ -157,6 +159,33 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
         } catch { call.reject(error.localizedDescription) }
     }
 
+    // MARK: - Saving a file
+
+    /// Apple's own "save to" screen, so the person picks the place. Gives {saved: false} if they back out.
+    @objc func saveFile(_ call: CAPPluginCall) {
+        guard let name = call.getString("name"), let text = call.getString("text") else { return call.reject("Nothing to save") }
+        DispatchQueue.main.async { [self] in
+            guard saving == nil, let screen = bridge?.viewController else { return call.reject("Already saving") }
+            do {
+                let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                let file = folder.appending(path: (name as NSString).lastPathComponent)
+                try Data(text.utf8).write(to: file, options: .completeFileProtectionUnlessOpen)
+                let picker = UIDocumentPickerViewController(forExporting: [file], asCopy: true)
+                picker.delegate = self
+                saving = (call, folder)
+                screen.present(picker, animated: true)
+            } catch { call.reject(error.localizedDescription) }
+        }
+    }
+
+    private func finishSaving(_ saved: Bool) {
+        guard let (call, folder) = saving else { return }
+        saving = nil
+        try? FileManager.default.removeItem(at: folder)
+        call.resolve(["saved": saved])
+    }
+
     // MARK: - Second copy of the entries
 
     private static let folder = URL.applicationSupportDirectory.appending(path: "Entries", directoryHint: .isDirectory)
@@ -188,6 +217,11 @@ class HrtDailyPlugin: CAPPlugin, CAPBridgedPlugin {
         let code = "if (localStorage.getItem('hrt-daily-v1') === null) localStorage.setItem('hrt-daily-v1', \(json)[0]);"
         return WKUserScript(source: code, injectionTime: .atDocumentStart, forMainFrameOnly: true)
     }
+}
+
+extension HrtDailyPlugin: UIDocumentPickerDelegate {
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) { finishSaving(!urls.isEmpty) }
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { finishSaving(false) }
 }
 
 class HrtDailyViewController: CAPBridgeViewController {
