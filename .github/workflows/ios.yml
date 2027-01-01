@@ -47,6 +47,8 @@ jobs:
           note() { xcrun simctl spawn "$id" notifyutil "$@" >/dev/null; }
           note -s com.apple.BiometricKit.enrollmentChanged 1; note -p com.apple.BiometricKit.enrollmentChanged
           while sleep 2; do note -p com.apple.BiometricKit_Sim.pearl.match || true; note -p com.apple.BiometricKit_Sim.fingerTouch.match || true; done &
+          # The first web page after starting a simulated phone can take over a minute, so let Safari open one before the tests.
+          xcrun simctl openurl "$id" "http://localhost" || true; sleep 60; xcrun simctl terminate "$id" com.apple.mobilesafari || true
           code=0
           xcodebuild test -project ios/App/App.xcodeproj -scheme App -destination "id=$id" -derivedDataPath ios/DerivedData -resultBundlePath result.xcresult > test.log 2>&1 || code=1
           tail -100 test.log

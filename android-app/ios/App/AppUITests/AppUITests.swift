@@ -74,16 +74,8 @@ final class AppUITests: XCTestCase {
         XCTFail("The lock never turned \(on ? "on" : "off"). On screen: \(springboard.alerts.firstMatch.exists ? springboard.alerts.firstMatch.label : "no alert")")
     }
 
-    func testEverydayUse() throws {
-        let store = try SKTestSession(configurationFileNamed: "Purchases")
-        store.resetToDefaultState()
-        store.clearTransactions()
-        store.disableDialogs = true
-
-        app.launch()
-        see("Estradiol patch", "on first open", timeout: 60)
-        sleep(2)
-        shot("1-first-open")
+    /// The first treatment, with one patch logged.
+    func addTreatment() {
         tap("Estradiol patch")
         // On the very first open a slow simulator can lose a tap. People tap again, so do that once, and say so in the log.
         if !find("New patch", in: .button).waitForExistence(timeout: 10) {
@@ -92,6 +84,19 @@ final class AppUITests: XCTestCase {
         }
         tap("New patch")
         see("Recent doses")
+    }
+
+    func testEverydayUse() throws {
+        let store = try SKTestSession(configurationFileNamed: "Purchases")
+        store.resetToDefaultState()
+        store.clearTransactions()
+        store.disableDialogs = true
+
+        app.launch()
+        see("Estradiol patch", "on first open", timeout: 120)
+        sleep(2)
+        shot("1-first-open")
+        addTreatment()
         shot("2-today")
 
         // Reminders
@@ -170,6 +175,8 @@ final class AppUITests: XCTestCase {
     /// Saves a backup with Apple's own screen, then opens it again.
     func testKeepsABackup() throws {
         app.launch()
+        openTab("Today")
+        if find("Set up your treatments").waitForExistence(timeout: 5) { addTreatment() } // so this test doesn't need the first one
         openTab("More")
         tap("Save a backup")
         let save = app.buttons["Save"].firstMatch
