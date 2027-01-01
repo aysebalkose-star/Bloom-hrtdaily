@@ -16,7 +16,9 @@ final class AppUITests: XCTestCase {
     }
 
     /// The words on screen, for the log, because the pictures can't always be opened.
-    var onScreen: String {
+    var onScreen: String { words(on: app) }
+
+    func words(on app: XCUIApplication) -> String {
         let text = app.debugDescription as NSString
         let labels = try? NSRegularExpression(pattern: "label: '([^']+)'")
         let found = labels?.matches(in: text as String, range: NSRange(location: 0, length: text.length)) ?? []
@@ -83,6 +85,11 @@ final class AppUITests: XCTestCase {
         sleep(2)
         shot("1-first-open")
         tap("Estradiol patch")
+        // On the very first open a slow simulator can lose a tap. People tap again, so do that once, and say so in the log.
+        if !find("New patch", in: .button).waitForExistence(timeout: 10) {
+            print("NOTE: the first tap did nothing. \(onScreen)")
+            tap("Estradiol patch")
+        }
         tap("New patch")
         see("Recent doses")
         shot("2-today")
@@ -206,7 +213,14 @@ final class AppUITests: XCTestCase {
         shot("13-reminder")
         reminder.press(forDuration: 1.5)
         let taken = springboard.buttons["Taken"].firstMatch
-        if !taken.waitForExistence(timeout: 15) { shot("failed"); XCTFail("No Taken button. \(springboard.debugDescription.prefix(3000))") }
+        if !taken.waitForExistence(timeout: 5) {
+            // The banner only stays a few seconds. After that the reminder waits in Notification Center, so open it from there.
+            print("NOTE: the banner didn't open. \(words(on: springboard))")
+            let top = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.002))
+            top.press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.8)))
+            if reminder.waitForExistence(timeout: 10) { shot("13b-notification-center"); reminder.press(forDuration: 2) }
+        }
+        if !taken.waitForExistence(timeout: 15) { shot("failed"); XCTFail("No Taken button. \(words(on: springboard))") }
         shot("14-taken-button")
         taken.tap()
         sleep(5)
