@@ -195,8 +195,13 @@ final class AppUITests: XCTestCase {
             }
         }
         if !file.waitForExistence(timeout: 20) { shot("failed"); XCTFail("No backup to open. \(onScreen)") }
-        sleep(1)
+        sleep(2)
         file.tap()
+        // Apple's list can still be settling when it is tapped. Tap the file's picture then, and say so in the log.
+        for _ in 0..<2 where !find("Backup from").waitForExistence(timeout: 8) && file.exists {
+            print("NOTE: tapping the file did nothing. Enabled: \(file.isEnabled), at \(file.frame)")
+            file.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
+        }
         see("Backup from")
         shot("12-open-backup")
         tap("Use this backup")
