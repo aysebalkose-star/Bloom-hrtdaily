@@ -9,7 +9,7 @@ file first, then [`PROCESS-MODEL.md`](./PROCESS-MODEL.md) for the architecture d
 > real today and some is a recommendation. This page is what separates the two. When you change
 > what's built, update the status flags here in the same PR.
 
-_Last verified against the code: 2026-12-26._
+_Last verified against the code: 2027-01-01._
 
 ---
 
@@ -83,7 +83,7 @@ Diagram: [`diagrams/stack-integrations.png`](./diagrams/stack-integrations.png)
 | Paywall gate | `paywall.js` | ✅ | `FREE_LIMIT=1`, SHA-256 unlock, floating unlock button, modal |
 | Offline / cache | `sw.js` | ✅ | network-first HTML/JS, cache-first images, cache `hrtdaily-v22` |
 | Data store | `localStorage['hrt-daily-v1']` | ✅ | one JSON blob on the device |
-| Blog | `blog.html` + 57 `*.html` articles | ✅ | Article + FAQ + Breadcrumb JSON-LD; FAQ data must match the visible page. Mental-health pages carry crisis lines, and the dark-thoughts page has no sales box on purpose |
+| Blog | `blog.html` + 62 `*.html` articles | ✅ | Article + FAQ + Breadcrumb JSON-LD; FAQ data must match the visible page. Mental-health pages carry crisis lines, and the dark-thoughts page has no sales box on purpose |
 | SEO / AEO / GEO | `robots.txt`, `llms.txt`, `sitemap.xml` | ✅ | AI crawlers allowed; all pages indexed |
 | Security headers | `vercel.json` | ◐ | has `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`. **Missing: CSP, HSTS, SRI** |
 | Google Play (TWA) | `.well-known/assetlinks.json`, `PLAY.md` | ○ | placeholder fingerprint; Android app not published |
